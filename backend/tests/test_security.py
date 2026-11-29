@@ -359,6 +359,44 @@ def test_duplicate_upload_and_verified_hr_candidate_consent():
         assert check.status_code == 403
 
 
+def test_synthetic_candidate_hr_end_to_end_journey():
+    reset_test_db()
+    with TestClient(app) as client:
+        headers={"Origin":"http://localhost:3000"}
+        candidate=client.post("/api/auth/register",headers=headers,json={"email":"e2e-candidate@example.test","full_name":"E2E Candidate","password":"synthetic-password","role":"candidate"})
+        assert candidate.status_code==200
+        candidate_csrf=candidate.json()["csrf_token"]
+        upload=client.post("/api/candidate/offers/upload",headers={**headers,"X-CSRF-Token":candidate_csrf},data={"company_name":"E2E Synthetic","role_title":"Engineer","ctc":"120","fixed_pay":"90","variable_pay":"30"},files={"file":("offer.txt",b"e2e synthetic document","text/plain")})
+        assert upload.status_code==200
+        consent=client.put("/api/candidate/consent",headers={**headers,"X-CSRF-Token":candidate_csrf},json={"mode":"existence_only","allowed_org_ids":[]})
+        assert consent.status_code==200
+
+        hr=client.post("/api/auth/register",headers=headers,json={"email":"e2e-hr@example.test","full_name":"E2E HR","password":"synthetic-password","role":"hr","org_name":"E2E Synthetic","org_domain":"e2e.example.test"})
+        assert hr.status_code==200
+        with get_db() as db:
+            org=db.fetchone("SELECT id FROM organizations WHERE domain=%s",("e2e.example.test",))
+            db.execute("UPDATE organizations SET verification_status='verified' WHERE id=%s",(org["id"],))
+
+        hr_login=client.post("/api/auth/login",headers=headers,json={"email":"e2e-hr@example.test","password":"synthetic-password"})
+        assert hr_login.status_code==200
+        hr_csrf=hr_login.json()["csrf_token"]
+        issued=client.post("/api/hr/offers",headers={**headers,"X-CSRF-Token":hr_csrf},json={"candidate_email":"e2e-candidate@example.test","role_title":"Engineer","ctc":120,"fixed_pay":90,"variable_pay":30})
+        assert issued.status_code==200
+
+        candidate_login=client.post("/api/auth/login",headers=headers,json={"email":"e2e-candidate@example.test","password":"synthetic-password"})
+        assert candidate_login.status_code==200
+        candidate_csrf=candidate_login.json()["csrf_token"]
+        status=client.patch("/api/candidate/offers/"+upload.json()["id"]+"/status",headers={**headers,"X-CSRF-Token":candidate_csrf},json={"candidate_status":"Accepted"})
+        assert status.status_code==200
+
+        hr_login=client.post("/api/auth/login",headers=headers,json={"email":"e2e-hr@example.test","password":"synthetic-password"})
+        hr_csrf=hr_login.json()["csrf_token"]
+        hr_check=client.get("/api/hr/candidate-check",headers={**headers,"X-CSRF-Token":hr_csrf},params={"email":"e2e-candidate@example.test"})
+        assert hr_check.status_code==200
+        public=client.get("/api/transparency")
+        assert public.status_code==200
+
+
 def test_admin_can_login_and_review_organization():
     reset_test_db()
     ensure_schema()

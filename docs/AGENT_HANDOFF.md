@@ -113,7 +113,8 @@
 ## Tests executed
 
 - Backend compile: passed.
-- `pytest -q backend/tests/test_security.py`: 23 passed, 2 FastAPI lifecycle deprecation warnings.
+- `pytest -q backend/tests/test_security.py`: 24 passed, 2 FastAPI lifecycle deprecation warnings.
+- Synthetic journey: direct run exited 0 after correcting the active-offer index; a pytest E2E regression now covers candidate upload, consent, HR issuance, status update, and HR check.
 - Frontend lint: passed (`tsc --noEmit`).
 - Frontend typecheck: passed (`tsc --noEmit`).
 - Frontend production build: passed; static `/` route generated.
@@ -158,12 +159,16 @@
 
 ## Vercel preflight blockers
 
-- `vercel build --yes` failed because the local Vercel token is invalid.
+- Vercel Google authentication is complete; CLI reports `Logged in as amartyasinghnamra-6724` on the Hobby team.
+- `vercel project ls` reports zero projects under `amartya-singh-namra`.
+- No project exists under the account; a project must be created/imported from GitHub before `vercel link` or `vercel build` can proceed.
+- `vercel build --yes` is not currently usable until a project is linked.
 - No Vercel project is linked or authenticated in this workspace.
 - Live Neon/PostgreSQL URL and SSL configuration are absent.
 - Vercel Private Blob store and `BLOB_READ_WRITE_TOKEN` are absent.
 - Final `TRUSTED_ORIGINS` domain is unknown until deployment.
 - No live Vercel Services routing or private-Blob transfer evidence exists.
+- Manual next action: import/create a Vercel project from the public GitHub repository in the Vercel dashboard, then supply Neon/Postgres and Private Blob credentials.
 - No deployment was performed or resource created.
 
 ## Known unresolved decisions

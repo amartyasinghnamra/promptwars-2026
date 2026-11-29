@@ -286,5 +286,6 @@ def ensure_schema() -> None:
         db.execute("CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_logs(created_at)")
         db.execute("CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions(expires_at)")
         db.execute("CREATE INDEX IF NOT EXISTS idx_rate_reset ON rate_limits(window_reset_at)")
-        db.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_offers_active_duplicate ON offers(candidate_email, LOWER(company_name), LOWER(role_title)) WHERE verification_status IN ('Verified', 'Pending Verification')")
+        db.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_offers_hr_active_duplicate ON offers(candidate_id, org_id, LOWER(role_title)) WHERE source_type='hr_issued' AND verification_status IN ('Verified', 'Pending Verification')")
+        db.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_offers_hr_active_duplicate ON offers(candidate_id, org_id, LOWER(role_title)) WHERE source_type='hr_issued' AND verification_status IN ('Verified', 'Pending Verification')")
     _schema_initialized = True

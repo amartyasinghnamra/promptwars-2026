@@ -19,7 +19,7 @@ Update this file at session start when stale, after task transitions, test runs,
 - Working tree: Security remediation implementation in progress; existing planning and source work preserved; root PDF preserved locally
 - Latest implementation commit: `7d012f7` (`fix: proxy API in production frontend builds`)
 - Latest Vercel preflight commit: `9eed952` (`docs: prepare Vercel deployment preflight`)
-- Vercel preflight: DOCUMENTED; no deployment performed; valid Vercel token/project link required
+- Vercel preflight: AUTHENTICATED; account has zero projects; project creation/link and database/Blob credentials required
 - Current readiness documentation is pending the final docs checkpoint.
 - Development remote sync: UP TO DATE at `9eed952`
 - Deployment: NOT CONFIGURED; Vercel preflight documented; no Vercel public URL
@@ -75,7 +75,7 @@ Allowed statuses: BACKLOG, READY, IN_PROGRESS, BLOCKED, IN_REVIEW, DONE, DEFERRE
 | Date/time | Commit | Command/check | Result | Evidence/notes |
 |---|---|---|---|---|
 | 2026-11-29 10:03 IST | `fe0f037` | Toolchain check (`node`, `npm`, `pip`, `uv`, `vercel`, `python3`, `git`) | OBSERVED | Initial handoff showed missing tools; later verification found Node `22.23.5`, npm `10.9.9`, Python `3.14.9`, uv `0.13.10`, and Vercel CLI `68.0.0` available. |
-| 2026-11-29 12:15 IST | development | `pytest -q backend/tests/test_security.py` | 23 passed, 2 warnings | Added production test-mode guard plus duplicate, public cohort, admin review, Blob fail-close, candidate-role, and unverified-org tests. |
+| 2026-11-29 12:15 IST | development | `pytest -q backend/tests/test_security.py` | 24 passed, 2 warnings | Added synthetic candidate/HR E2E and corrected source-specific duplicate index. |
 | 2026-11-29 12:30 IST | development | `vercel build --yes` | Blocked | Vercel CLI reported an invalid token; no deployment or resources created. |
 | 2026-11-29 12:31 IST | development | GitHub API + `git ls-remote` | OBSERVED | Repository is public; `.git` is 1.5 MB; remote branches are `main` and `development`. |
 | 2026-11-29 06:19 IST | development | `npm run lint && npm run typecheck && npm run build` | passed | Next.js 15 MVP UI compiled and generated `/`. |
