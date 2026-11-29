@@ -12,6 +12,12 @@
 
 ## Development checkpoints
 
+### 284ce9c
+
+- Commit: `284ce9c` (`docs: record MVP milestone checkpoint`)
+- Branch: `development`
+- Push: SUCCEEDED; remote `origin/development` points to `284ce9c`.
+
 ### 42d122f
 
 - Commit: `42d122f` (`feat: complete MVP candidate and HR workflows`)
@@ -29,7 +35,7 @@
 
 ## Current project state
 
-- Active branch: `development`, tracking `origin/development` at `42d122f`.
+- Active branch: `development`, tracking `origin/development` at `284ce9c`.
 - Stable branch: `main` remains on `80f13a5` and is unchanged by development pushes.
 - Project: OfferTrust Next.js/FastAPI recruitment offer portal.
 - Architecture: Next.js 15 frontend, stateless FastAPI backend, PostgreSQL production target, Vercel Private Blob target, server-side Gemini adapter.

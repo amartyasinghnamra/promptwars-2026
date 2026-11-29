@@ -17,8 +17,8 @@ Update this file at session start when stale, after task transitions, test runs,
 - Milestone: M1 — Foundation & core auth/offers
 - Branch: development (tracking `origin/development`)
 - Working tree: Security remediation implementation in progress; existing planning and source work preserved; root PDF preserved locally
-- Latest local/pushed commit: `42d122f` (`feat: complete MVP candidate and HR workflows`)
-- Development remote sync: UP TO DATE at `42d122f`
+- Latest local/pushed commit: `284ce9c` (`docs: record MVP milestone checkpoint`)
+- Development remote sync: UP TO DATE at `284ce9c`
 - Deployment: NOT CONFIGURED; local backend/frontend smoke servers observed
 - Last updated: 2026-11-29 06:20 IST
 
@@ -93,6 +93,7 @@ Allowed statuses: BACKLOG, READY, IN_PROGRESS, BLOCKED, IN_REVIEW, DONE, DEFERRE
 | 2026-11-29 | `development` | `8997aa2` | `docs: add security review and development handoff` | 16 backend tests; frontend build | Yes | — |
 | 2026-11-29 | `development` | `fb38161` | `docs: update development checkpoint handoff` | Documentation | Yes | — |
 | 2026-11-29 | `development` | `42d122f` | `feat: complete MVP candidate and HR workflows` | 18 backend tests; lint/type/build | Yes | — |
+| 2026-11-29 | `development` | `284ce9c` | `docs: record MVP milestone checkpoint` | Documentation diff | Yes | — |
 
 - Known-good commit: `fe0f037`
 - Recovery tag: TBD (`v0.1-working-demo` at `M1`/`M2`)
