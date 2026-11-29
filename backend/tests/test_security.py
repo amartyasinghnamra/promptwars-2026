@@ -10,9 +10,9 @@ from fastapi.testclient import TestClient
 from app.ai_adapter import analyze_offer_with_gemini
 from app.db import ensure_schema, get_db, reset_test_db
 from app.security import (
+    hash_password,
     verify_audit_chain,
     verify_password,
-    hash_password,
 )
 from main import app
 
@@ -306,6 +306,27 @@ def test_concurrent_audit_append_verifies():
     assert verify_audit_chain(rows)
 
 
+def test_candidate_status_role_and_public_org_verification():
+    reset_test_db()
+    with TestClient(app) as client:
+        headers={"Origin":"http://localhost:3000"}
+        candidate=client.post("/api/auth/register",headers=headers,json={"email":"role-status@example.test","full_name":"Role Status","password":"synthetic-password","role":"candidate"})
+        hr=client.post("/api/auth/register",headers=headers,json={"email":"role-hr@example.test","full_name":"Role HR","password":"synthetic-password","role":"hr","org_name":"Pending Org","org_domain":"pending.example.test"})
+        hr_login=client.post("/api/auth/login",headers=headers,json={"email":"role-hr@example.test","password":"synthetic-password"})
+        hr_csrf=hr_login.json()["csrf_token"]
+        with get_db() as db:
+            org=db.fetchone("SELECT id FROM organizations WHERE domain=%s",("pending.example.test",))
+            db.execute("INSERT INTO offers (id,offer_code,candidate_email,org_id,company_name,source_type,role_title,ctc,fixed_pay,variable_pay,verification_status,candidate_status,blob_pathname,doc_mime,doc_sha256,hmac_signature,deterministic_flags_json,ai_status,ai_findings_json,created_at,updated_at) VALUES (%s,%s,%s,%s,%s,'hr_issued',%s,100,80,20,'Verified','Offered',NULL,NULL,NULL,NULL,'[]','unavailable','{}',%s,%s)", ("pending-offer","OFR-PENDING","nobody@example.test",org["id"],"Pending Org","Engineer","2026-01-01","2026-01-01"))
+            row=db.fetchone("SELECT * FROM offers WHERE id=%s",("pending-offer",))
+        public=client.get("/api/offers/verify-code",params={"offer_code":"OFR-PENDING"})
+        assert public.status_code==200
+        assert public.json()["verified_employer_identity"] is False
+        assert public.json()["confirmed_offer_issuance"] is False
+
+        denied=client.patch("/api/candidate/offers/pending-offer/status",headers={**headers,"X-CSRF-Token":hr_csrf},json={"candidate_status":"Accepted"})
+        assert denied.status_code==403
+
+
 def test_duplicate_upload_and_verified_hr_candidate_consent():
     reset_test_db()
     with TestClient(app) as client:
@@ -316,8 +337,7 @@ def test_duplicate_upload_and_verified_hr_candidate_consent():
         first = client.post("/api/candidate/offers/upload", headers={**headers,"X-CSRF-Token":candidate_csrf}, data=upload_payload, files={"file":("offer.txt",b"same synthetic document","text/plain")})
         second = client.post("/api/candidate/offers/upload", headers={**headers,"X-CSRF-Token":candidate_csrf}, data=upload_payload, files={"file":("offer.txt",b"same synthetic document","text/plain")})
         assert first.status_code == 200
-        assert second.status_code == 200
-        assert any(flag["code"] == "DUPLICATE_DOCUMENT_HASH" for flag in second.json()["deterministic_flags"])
+        assert second.status_code == 409
 
         hr = client.post("/api/auth/register", headers=headers, json={"email":"verified@example.test","full_name":"Verified HR","password":"synthetic-password","role":"hr","org_name":"Verified Synthetic","org_domain":"verified.example.test"})
         hr_csrf = hr.json()["csrf_token"]
@@ -337,6 +357,51 @@ def test_duplicate_upload_and_verified_hr_candidate_consent():
         hr_csrf = hr_login_again.json()["csrf_token"]
         check = client.get("/api/hr/candidate-check", headers={**headers,"X-CSRF-Token":hr_csrf}, params={"email":"dupe@example.test"})
         assert check.status_code == 403
+
+
+def test_admin_can_login_and_review_organization():
+    reset_test_db()
+    ensure_schema()
+    with get_db() as db:
+        db.execute("INSERT INTO organizations (id,name,domain,verification_status,created_at) VALUES (%s,%s,%s,'pending',%s)", ("admin-org","Admin Synthetic","admin.example.test","2026-01-01"))
+        db.execute("INSERT INTO users (id,email,full_name,role,password_hash,org_id,is_blacklisted,is_disabled,credential_version,created_at) VALUES (%s,%s,%s,'admin',%s,NULL,FALSE,FALSE,1,%s)", ("admin-user","admin@example.test","Synthetic Admin",hash_password("synthetic-password"),"2026-01-01"))
+    with TestClient(app) as client:
+        headers={"Origin":"http://localhost:3000"}
+        login=client.post("/api/auth/login",headers=headers,json={"email":"admin@example.test","password":"synthetic-password"})
+        assert login.status_code==200
+        csrf=login.json()["csrf_token"]
+        review=client.patch("/api/admin/organizations/admin-org",headers={**headers,"X-CSRF-Token":csrf},json={"verification_status":"verified","review_note":"Synthetic review"})
+        assert review.status_code==200
+
+
+def test_public_aggregation_with_synthetic_cohort():
+    reset_test_db()
+    ensure_schema()
+    with get_db() as db:
+        db.execute("INSERT INTO organizations (id,name,domain,verification_status,created_at) VALUES (%s,%s,%s,'verified',%s)", ("agg-org","Aggregate Synthetic","aggregate.example.test","2026-01-01"))
+        for index in range(5):
+            db.execute("INSERT INTO offers (id,offer_code,candidate_email,org_id,company_name,source_type,role_title,ctc,fixed_pay,variable_pay,verification_status,candidate_status,blob_pathname,doc_mime,doc_sha256,hmac_signature,deterministic_flags_json,ai_status,ai_findings_json,created_at,updated_at) VALUES (%s,%s,%s,%s,%s,'hr_issued',%s,%s,%s,%s,'Verified','Offered',NULL,NULL,NULL,NULL,'[]','unavailable','{}',%s,%s)", (f"agg-offer-{index}",f"OFR-AGG-{index}",f"candidate-{index}@example.test","agg-org","Aggregate Synthetic","Engineer",100+index,80+index,20,"2026-01-01","2026-01-01"))
+    with TestClient(app) as client:
+        public=client.get("/api/transparency")
+    assert public.status_code==200
+    items=public.json()["items"]
+    assert len(items)==1
+    assert items[0]["count"]==5
+    assert "candidate" not in str(items[0]).lower()
+    assert "blob" not in str(items[0]).lower()
+
+
+def test_private_blob_missing_credentials_fails_closed(monkeypatch):
+    from app.blob_store import put_private_document
+    monkeypatch.setenv("ENVIRONMENT","production")
+    monkeypatch.setenv("VERCEL","1")
+    monkeypatch.setenv("DATABASE_URL","postgresql://synthetic.example.test/db")
+    monkeypatch.setenv("APP_SIGNING_SECRET","x"*32)
+    monkeypatch.delenv("BLOB_READ_WRITE_TOKEN",raising=False)
+    import pytest
+    from fastapi import HTTPException
+    with pytest.raises((RuntimeError, HTTPException)):
+        put_private_document("offers/synthetic.txt",b"synthetic","text/plain")
 
 
 def test_public_aggregation_has_no_pii_or_query_slice():

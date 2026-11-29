@@ -252,11 +252,13 @@ async def upload_offer(request: Request, file: UploadFile = File(...), company_n
         ext, mime, digest = validate_upload(file.filename or "upload", file.content_type or "", data)
         if ctc <= 0 or fixed_pay < 0 or variable_pay < 0:
             raise HTTPException(status_code=400, detail="Invalid compensation values.")
+        checks = run_deterministic_checks(db, candidate_email=session["email"], company_name=company_name, role_title=role_title, ctc=ctc, fixed_pay=fixed_pay, variable_pay=variable_pay, doc_sha256=digest)
+        if checks["duplicate_of_offer_id"]:
+            raise HTTPException(status_code=409, detail="An active duplicate offer already exists.")
         pathname = f"offers/{session['id']}/{uuid.uuid4().hex}{ext}"
         put_private_document(pathname, data, mime)
         offer_id = str(uuid.uuid4())
         offer_code = f"OFR-{datetime.now(timezone.utc):%Y}-{uuid.uuid4().hex[:8].upper()}"
-        checks = run_deterministic_checks(db, candidate_email=session["email"], company_name=company_name, role_title=role_title, ctc=ctc, fixed_pay=fixed_pay, variable_pay=variable_pay, doc_sha256=digest)
         ai = analyze_offer_with_gemini(company_name=company_name, role_title=role_title, ctc=ctc, fixed_pay=fixed_pay, variable_pay=variable_pay, candidate_name=session["full_name"], candidate_email=session["email"])
         db.execute(
             """
@@ -294,11 +296,15 @@ async def issue_offer(request: Request) -> dict[str, Any]:
         session = resolve_session(db, request)
         require_csrf(session, request)
         require_hr(db, session)
+        org = db.fetchone("SELECT name FROM organizations WHERE id = %s", (session["org_id"],))
         candidate = db.fetchone("SELECT id FROM users WHERE email = %s AND role = 'candidate'", (candidate_email,))
+        if candidate:
+            active_duplicate = db.fetchone("SELECT id FROM offers WHERE candidate_id=%s AND LOWER(company_name)=LOWER(%s) AND LOWER(role_title)=LOWER(%s) AND verification_status IN ('Verified','Pending Verification')", (candidate["id"], org["name"], role_title))
+            if active_duplicate:
+                raise HTTPException(status_code=409, detail="An active duplicate offer already exists.")
         candidate_id = candidate["id"] if candidate else None
         offer_id = str(uuid.uuid4())
         offer_code = f"OFR-{datetime.now(timezone.utc):%Y}-{uuid.uuid4().hex[:8].upper()}"
-        org = db.fetchone("SELECT name FROM organizations WHERE id = %s", (session["org_id"],))
         doc_sha256 = str(body.get("doc_sha256", "") or "")
         hmac = sign_offer(offer_code=offer_code, org_id=session["org_id"], candidate_email=candidate_email, role_title=role_title, ctc=ctc, fixed_pay=fixed_pay, variable_pay=variable_pay, doc_sha256=doc_sha256)
         db.execute(
@@ -319,13 +325,15 @@ def verify_code(offer_code: str) -> dict[str, Any]:
         row = db.fetchone("SELECT * FROM offers WHERE offer_code = %s", (offer_code.strip(),))
         if row is None:
             raise HTTPException(status_code=404, detail="Offer not found.")
+        org = db.fetchone("SELECT verification_status FROM organizations WHERE id=%s", (row.get("org_id"),)) if row.get("org_id") else None
+        org_verified = bool(org and org["verification_status"] == "verified")
         return {
             "offer_code": row["offer_code"],
             "company": row["company_name"],
             "role": row["role_title"],
             "application_record_integrity": verify_offer_signature(row) if row["source_type"] == "hr_issued" else False,
-            "verified_employer_identity": row["verification_status"] == "Verified" and row["source_type"] == "hr_issued",
-            "confirmed_offer_issuance": row["source_type"] == "hr_issued" and row["verification_status"] == "Verified",
+            "verified_employer_identity": org_verified and row["verification_status"] == "Verified" and row["source_type"] == "hr_issued",
+            "confirmed_offer_issuance": org_verified and row["source_type"] == "hr_issued" and row["verification_status"] == "Verified",
             "candidate_document_match": False,
             "official_record_document_hash_present": bool(row.get("doc_sha256")) and row["source_type"] == "hr_issued",
             "human_review_status": "pending" if row["verification_status"] == "Pending Verification" else "not_required",
@@ -386,6 +394,8 @@ async def candidate_offer_status(offer_id: str, request: Request) -> dict[str, A
     with get_db() as db:
         session = resolve_session(db, request)
         require_csrf(session, request)
+        if session["role"] != "candidate":
+            raise HTTPException(status_code=403, detail="Candidate role required.")
         row = db.fetchone("SELECT * FROM offers WHERE id = %s", (offer_id,))
         if row is None:
             raise HTTPException(status_code=404, detail="Offer not found.")
