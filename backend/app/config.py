@@ -19,9 +19,6 @@ class Settings:
     allow_sqlite_test: bool
     allow_memory_blob_test: bool
     ai_external_enabled: bool
-    google_client_id: str
-    google_client_secret: str
-    google_redirect_uri: str
 
 
 def get_settings() -> Settings:
@@ -77,7 +74,4 @@ def get_settings() -> Settings:
         allow_sqlite_test=allow_sqlite_test,
         allow_memory_blob_test=allow_memory_blob_test,
         ai_external_enabled=os.getenv("AI_EXTERNAL_ANALYSIS", "false").strip().lower() == "true",
-        google_client_id=os.getenv("GOOGLE_CLIENT_ID", "").strip(),
-        google_client_secret=os.getenv("GOOGLE_CLIENT_SECRET", "").strip(),
-        google_redirect_uri=os.getenv("GOOGLE_REDIRECT_URI", "").strip(),
     )

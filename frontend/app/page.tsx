@@ -54,27 +54,6 @@ type User = {
   role: "candidate" | "hr" | "admin";
 };
 
-function GoogleHrButton() {
-  return (
-    <button
-      type="button"
-      onClick={(event) => {
-        const form = event.currentTarget.form;
-        if (!form) return;
-        const data = new FormData(form);
-        const orgName = String(data.get("org_name") || "");
-        const orgDomain = String(data.get("org_domain") || "");
-        if (!orgName || !orgDomain.includes(".")) {
-          window.alert("Enter organization name and domain before Google sign-in.");
-          return;
-        }
-        const params = new URLSearchParams({ role: "hr", org_name: orgName, org_domain: orgDomain });
-        window.location.href = `/api/auth/google/start?${params.toString()}`;
-      }}
-    >Continue with Google</button>
-  );
-}
-
 export default function Home() {
   const [active, setActive] = useState<"public" | "candidate" | "hr" | "admin">("public");
   const [items, setItems] = useState<TransparencyItem[]>([]);
@@ -331,7 +310,6 @@ export default function Home() {
             ) : (
               <>
                 <h1>Sign in to OfferTrust</h1>
-                <a className="google-button" href={`/api/auth/google/start?role=${active}`}>Continue with Google</a>
                 <form onSubmit={(event) => registerOrLogin(event, "login")}>
                   <label>Email<input name="email" type="email" required autoComplete="email" /></label>
                   <label>Password<input name="password" type="password" required minLength={8} autoComplete="current-password" /></label>
@@ -345,7 +323,6 @@ export default function Home() {
                   {active === "hr" && <><label>Organization<input name="org_name" required /></label><label>Organization domain<input name="org_domain" required placeholder="example.com" /></label></>}
                   <input type="hidden" name="role" value={active} />
                   <button type="submit">Create {active} account</button>
-                  {active === "hr" && <GoogleHrButton />}
                 </form>
               </>
             )}

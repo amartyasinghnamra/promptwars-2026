@@ -32,79 +32,32 @@ def test_missing_production_configuration_is_degraded(monkeypatch):
     assert transparency.status_code == 503
 
 
-def test_google_oauth_requires_configuration(monkeypatch):
-    monkeypatch.delenv("GOOGLE_CLIENT_ID", raising=False)
-    monkeypatch.delenv("GOOGLE_CLIENT_SECRET", raising=False)
-    monkeypatch.delenv("GOOGLE_REDIRECT_URI", raising=False)
-    with TestClient(app) as client:
-        response = client.get("/api/auth/google/start", params={"role":"candidate"})
-        assert response.status_code == 503
-
-
-def test_google_oauth_state_and_hr_pending(monkeypatch):
-    from main import sign_oauth_state, verify_oauth_state
-    monkeypatch.setenv("APP_SIGNING_SECRET", "test-google-oauth-secret-32-characters-minimum")
-    state = sign_oauth_state({"role":"hr","org_name":"Synthetic Org","org_domain":"synthetic.example.test","nonce":"abc"})
-    payload = verify_oauth_state(state)
-    assert payload["role"] == "hr"
-    assert payload["org_name"] == "Synthetic Org"
-    assert payload["org_domain"] == "synthetic.example.test"
-
-
-def test_google_oauth_candidate_and_hr_callback(monkeypatch):
-    import main as main_module
+def test_password_registration_and_login_flow(monkeypatch):
     reset_test_db()
-    monkeypatch.setenv("APP_SIGNING_SECRET", "test-google-oauth-secret-32-characters-minimum")
-    monkeypatch.setenv("GOOGLE_CLIENT_ID", "synthetic-client-id")
-    monkeypatch.setenv("GOOGLE_CLIENT_SECRET", "synthetic-client-secret")
-    monkeypatch.setenv("GOOGLE_REDIRECT_URI", "https://synthetic.example.test/api/auth/google/callback")
-
-    class FakeResponse:
-        def __init__(self, payload):
-            self.payload = payload
-        def raise_for_status(self):
-            return None
-        def json(self):
-            return self.payload
-
-    class FakeClient:
-        profile_email = "oauth-candidate@example.test"
-        def __init__(self, *args, **kwargs):
-            pass
-        def __enter__(self):
-            return self
-        def __exit__(self, exc_type, exc, tb):
-            return False
-        def post(self, *args, **kwargs):
-            return FakeResponse({"id_token":"synthetic-id-token","access_token":"synthetic-access-token"})
-        def get(self, *args, **kwargs):
-            import time
-            return FakeResponse({
-                "aud":"synthetic-client-id",
-                "iss":"https://accounts.google.com",
-                "sub":"synthetic-google-sub",
-                "exp":int(time.time()) + 300,
-                "email":FakeClient.profile_email,
-                "email_verified":True,
-                "name":"OAuth Candidate",
-            })
-
-    monkeypatch.setattr(main_module.httpx, "Client", FakeClient)
-    state = main_module.sign_oauth_state({"role":"candidate","org_name":"","org_domain":"","nonce":"synthetic"})
+    monkeypatch.setenv("APP_SIGNING_SECRET", "test-password-auth-secret-32-characters-minimum")
     with TestClient(app) as client:
-        callback = client.get("/api/auth/google/callback", params={"code":"synthetic-code","state":state})
-    assert callback.status_code == 200, callback.text
-    assert callback.json()["user"]["role"] == "candidate"
+        headers = {"Origin": "http://localhost:3000"}
+        reg = client.post("/api/auth/register", headers=headers, json={
+            "email": "candidate-pw@example.test",
+            "full_name": "Candidate Password",
+            "password": "StrongPassword123!",
+            "role": "candidate",
+        })
+        assert reg.status_code == 200, reg.text
+        assert reg.json()["user"]["role"] == "candidate"
 
-    FakeClient.profile_email = "oauth-hr@example.test"
-    hr_state = main_module.sign_oauth_state({"role":"hr","org_name":"Synthetic HR Org","org_domain":"synthetic.example.test","nonce":"synthetic-hr"})
-    with TestClient(app) as client:
-        hr_callback = client.get("/api/auth/google/callback", params={"code":"synthetic-code","state":hr_state})
-    assert hr_callback.status_code == 200
-    assert hr_callback.json()["user"]["role"] == "hr"
-    with get_db() as db:
-        org = db.fetchone("SELECT verification_status FROM organizations WHERE domain=%s", ("synthetic.example.test",))
-    assert org["verification_status"] == "pending"
+        bad_login = client.post("/api/auth/login", headers=headers, json={
+            "email": "candidate-pw@example.test",
+            "password": "WrongPassword123!",
+        })
+        assert bad_login.status_code == 401
+
+        good_login = client.post("/api/auth/login", headers=headers, json={
+            "email": "candidate-pw@example.test",
+            "password": "StrongPassword123!",
+        })
+        assert good_login.status_code == 200
+        assert good_login.json()["user"]["email"] == "candidate-pw@example.test"
 
 
 def test_password_accepts_valid_and_rejects_malformed():

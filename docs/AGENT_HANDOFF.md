@@ -129,7 +129,6 @@
 - Production-mode browser/public proxy: `/` and `/api/transparency` returned HTTP 200 with `BACKEND_URL=http://127.0.0.1:8000`.
 - Synthetic API journey: candidate register/upload/consent 200; HR register/issue offer 200; public verification 200; public aggregate no rows below cohort threshold.
 - Public transparency explorer: 12 fictional demo records added; real API data takes priority; filters and persistent demo disclosure implemented.
-- Google OAuth: Candidate and HR callback logic, signed state, ID-token claim validation, and HR-pending behavior implemented; live Google credentials are not configured.
 - Local frontend: HTTP 200 and public transparency page rendered.
 - Independent negative tests: cross-candidate access, cross-organizational HR access, admin denial, missing/invalid documents, CSRF, Origin, and cookie flags observed.
 
