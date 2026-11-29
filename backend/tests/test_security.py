@@ -17,6 +17,96 @@ from app.security import (
 from main import app
 
 
+def test_missing_production_configuration_is_degraded(monkeypatch):
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("APP_SIGNING_SECRET", raising=False)
+    monkeypatch.delenv("BLOB_READ_WRITE_TOKEN", raising=False)
+    reset_test_db()
+    with TestClient(app) as client:
+        health = client.get("/api/health")
+        transparency = client.get("/api/transparency")
+    assert health.status_code == 200
+    assert health.json()["status"] == "degraded"
+    assert health.json()["db_ok"] is False
+    assert transparency.status_code == 503
+
+
+def test_google_oauth_requires_configuration(monkeypatch):
+    monkeypatch.delenv("GOOGLE_CLIENT_ID", raising=False)
+    monkeypatch.delenv("GOOGLE_CLIENT_SECRET", raising=False)
+    monkeypatch.delenv("GOOGLE_REDIRECT_URI", raising=False)
+    with TestClient(app) as client:
+        response = client.get("/api/auth/google/start", params={"role":"candidate"})
+        assert response.status_code == 503
+
+
+def test_google_oauth_state_and_hr_pending(monkeypatch):
+    from main import sign_oauth_state, verify_oauth_state
+    monkeypatch.setenv("APP_SIGNING_SECRET", "test-google-oauth-secret-32-characters-minimum")
+    state = sign_oauth_state({"role":"hr","org_name":"Synthetic Org","org_domain":"synthetic.example.test","nonce":"abc"})
+    payload = verify_oauth_state(state)
+    assert payload["role"] == "hr"
+    assert payload["org_name"] == "Synthetic Org"
+    assert payload["org_domain"] == "synthetic.example.test"
+
+
+def test_google_oauth_candidate_and_hr_callback(monkeypatch):
+    import main as main_module
+    reset_test_db()
+    monkeypatch.setenv("APP_SIGNING_SECRET", "test-google-oauth-secret-32-characters-minimum")
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", "synthetic-client-id")
+    monkeypatch.setenv("GOOGLE_CLIENT_SECRET", "synthetic-client-secret")
+    monkeypatch.setenv("GOOGLE_REDIRECT_URI", "https://synthetic.example.test/api/auth/google/callback")
+
+    class FakeResponse:
+        def __init__(self, payload):
+            self.payload = payload
+        def raise_for_status(self):
+            return None
+        def json(self):
+            return self.payload
+
+    class FakeClient:
+        profile_email = "oauth-candidate@example.test"
+        def __init__(self, *args, **kwargs):
+            pass
+        def __enter__(self):
+            return self
+        def __exit__(self, exc_type, exc, tb):
+            return False
+        def post(self, *args, **kwargs):
+            return FakeResponse({"id_token":"synthetic-id-token","access_token":"synthetic-access-token"})
+        def get(self, *args, **kwargs):
+            import time
+            return FakeResponse({
+                "aud":"synthetic-client-id",
+                "iss":"https://accounts.google.com",
+                "sub":"synthetic-google-sub",
+                "exp":int(time.time()) + 300,
+                "email":FakeClient.profile_email,
+                "email_verified":True,
+                "name":"OAuth Candidate",
+            })
+
+    monkeypatch.setattr(main_module.httpx, "Client", FakeClient)
+    state = main_module.sign_oauth_state({"role":"candidate","org_name":"","org_domain":"","nonce":"synthetic"})
+    with TestClient(app) as client:
+        callback = client.get("/api/auth/google/callback", params={"code":"synthetic-code","state":state})
+    assert callback.status_code == 200, callback.text
+    assert callback.json()["user"]["role"] == "candidate"
+
+    FakeClient.profile_email = "oauth-hr@example.test"
+    hr_state = main_module.sign_oauth_state({"role":"hr","org_name":"Synthetic HR Org","org_domain":"synthetic.example.test","nonce":"synthetic-hr"})
+    with TestClient(app) as client:
+        hr_callback = client.get("/api/auth/google/callback", params={"code":"synthetic-code","state":hr_state})
+    assert hr_callback.status_code == 200
+    assert hr_callback.json()["user"]["role"] == "hr"
+    with get_db() as db:
+        org = db.fetchone("SELECT verification_status FROM organizations WHERE domain=%s", ("synthetic.example.test",))
+    assert org["verification_status"] == "pending"
+
+
 def test_password_accepts_valid_and_rejects_malformed():
     encoded = hash_password("synthetic-password")
     assert verify_password("synthetic-password", encoded)
@@ -467,6 +557,38 @@ def test_public_aggregation_has_no_pii_or_query_slice():
     assert "candidate" not in serialized.lower()
     assert "blob" not in serialized.lower()
     assert "email" not in serialized.lower()
+
+
+def test_fraud_report_blacklist_appeal_and_audit_trail():
+    reset_test_db()
+    ensure_schema()
+    with get_db() as db:
+        db.execute("INSERT INTO users (id,email,full_name,role,password_hash,org_id,is_blacklisted,is_disabled,credential_version,created_at) VALUES (%s,%s,%s,'admin',%s,NULL,FALSE,FALSE,1,%s)", ("evidence-admin","evidence-admin@example.test","Evidence Admin",hash_password("synthetic-password"),"2026-01-01"))
+    with TestClient(app) as client:
+        headers={"Origin":"http://localhost:3000"}
+        candidate=client.post("/api/auth/register",headers=headers,json={"email":"fraud-candidate@example.test","full_name":"Fraud Candidate","password":"synthetic-password","role":"candidate"})
+        candidate_csrf=candidate.json()["csrf_token"]
+        candidate_id=candidate.json()["user"]["id"]
+        report=client.post("/api/fraud-reports",headers={**headers,"X-CSRF-Token":candidate_csrf},json={"target_type":"user","target_id":candidate_id,"reason":"Synthetic evidence","evidence_summary":"Synthetic report for test only"})
+        assert report.status_code==200
+        report_id=report.json()["id"]
+
+        admin_login=client.post("/api/auth/login",headers=headers,json={"email":"evidence-admin@example.test","password":"synthetic-password"})
+        admin_csrf=admin_login.json()["csrf_token"]
+        decision=client.patch(f"/api/admin/fraud-reports/{report_id}/decide",headers={**headers,"X-CSRF-Token":admin_csrf},json={"decision":"action_taken","reason":"Synthetic moderation decision","blacklist_target":True})
+        assert decision.status_code==200
+
+        candidate_login=client.post("/api/auth/login",headers=headers,json={"email":"fraud-candidate@example.test","password":"synthetic-password"})
+        candidate_csrf=candidate_login.json()["csrf_token"]
+        with get_db() as db:
+            blacklist=db.fetchone("SELECT id FROM blacklist_entries WHERE entity_id=%s",(candidate_id,))
+        appeal=client.post("/api/appeals",headers={**headers,"X-CSRF-Token":candidate_csrf},json={"blacklist_id":blacklist["id"],"explanation":"Synthetic appeal"})
+        assert appeal.status_code==200
+
+        admin_login=client.post("/api/auth/login",headers=headers,json={"email":"evidence-admin@example.test","password":"synthetic-password"})
+        admin_csrf=admin_login.json()["csrf_token"]
+        appeal_decision=client.patch("/api/appeals/"+appeal.json()["id"],headers={**headers,"X-CSRF-Token":admin_csrf},json={"status":"overturned","decision_note":"Synthetic appeal upheld"})
+        assert appeal_decision.status_code==200
 
 
 def test_audit_chain_append_and_verify():

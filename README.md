@@ -5,8 +5,9 @@ OfferTrust is a recruitment offer integrity portal for candidates, HR teams, pla
 ## Demo
 
 - Public local URL: `http://127.0.0.1:3000`
-- Public deployment: NOT DEPLOYED
-- Live URL: TBD
+- Public deployment: DEPLOYED AS A CANDIDATE
+- Live URL: https://promptwars-2026-eight.vercel.app
+- API status: `/api/health` reports degraded; database-backed `/api/transparency` returns 503 until production environment variables are configured.
 
 ## Implemented
 
@@ -67,7 +68,7 @@ OFFERTRUST_TEST=1 ALLOW_SQLITE_TEST=1 ALLOW_MEMORY_BLOB_TEST=1 PYTHONPATH=backen
 cd frontend && npm run typecheck && npm run build
 ```
 
-Latest observed result: 23 backend tests passed; frontend lint, typecheck, and production build passed.
+Latest observed result: 29 backend tests passed; frontend lint, typecheck, and production build passed; linked Vercel build passed locally.
 
 ## Status
 

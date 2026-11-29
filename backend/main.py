@@ -2,15 +2,19 @@
 
 from __future__ import annotations
 
+import base64
+import hmac
 import json
 import os
+import secrets
+import time
 import uuid
 from datetime import datetime, timezone
 from typing import Any
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import JSONResponse, RedirectResponse, Response
 
 from app.blob_store import get_private_document, is_blob_configured, put_private_document
 from app.config import get_settings
@@ -30,6 +34,7 @@ from app.security import (
 )
 from app.verifier import run_deterministic_checks, validate_upload
 from app.ai_adapter import analyze_offer_with_gemini
+import httpx
 
 app = FastAPI(title="OfferTrust API", version="0.1.0")
 
@@ -72,24 +77,31 @@ async def origin_and_security_middleware(request: Request, call_next):
 
 @app.on_event("startup")
 def startup() -> None:
-    ensure_schema()
+    try:
+        ensure_schema()
+    except Exception:
+        # Keep the app callable so /api/health can report configuration errors.
+        return
 
 
 @app.get("/api/health")
 @app.get("/api/py/health")
 def health() -> dict[str, Any]:
     db_ok = True
+    blob_configured = False
+    ai_status = "unavailable"
     try:
+        settings = get_settings()
+        blob_configured = is_blob_configured()
+        ai_status = "available" if settings.gemini_api_key and settings.ai_external_enabled else "unavailable"
         with get_db() as db:
             db.fetchone("SELECT 1 AS ok")
     except Exception:
         db_ok = False
-    settings = get_settings()
-    ai_status = "available" if settings.gemini_api_key and settings.ai_external_enabled else "unavailable"
     return {
         "status": "ok" if db_ok else "degraded",
         "db_ok": db_ok,
-        "blob_configured": is_blob_configured(),
+        "blob_configured": blob_configured,
         "ai_status": ai_status,
     }
 
@@ -97,8 +109,9 @@ def health() -> dict[str, Any]:
 @app.get("/api/transparency")
 @app.get("/api/py/transparency")
 def transparency() -> dict[str, Any]:
-    with get_db() as db:
-        rows = db.fetchall(
+    try:
+        with get_db() as db:
+            rows = db.fetchall(
             """
             SELECT company_name, role_title, COUNT(*) AS offer_count,
                    MIN(ctc) AS min_ctc, MAX(ctc) AS max_ctc
@@ -110,7 +123,9 @@ def transparency() -> dict[str, Any]:
             ORDER BY company_name, role_title
             """,
             (),
-        )
+            )
+    except Exception:
+        raise HTTPException(status_code=503, detail="Transparency data is temporarily unavailable.")
     results = [
         {
             "company": row["company_name"],
@@ -122,6 +137,133 @@ def transparency() -> dict[str, Any]:
         for row in rows
     ]
     return {"minimum_cohort_size": 5, "items": results}
+
+
+def sign_oauth_state(payload: dict[str, Any]) -> str:
+    secret = get_settings().app_signing_secret.encode("utf-8")
+    payload = dict(payload)
+    payload.setdefault("expires_at", int(time.time()) + 600)
+    raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    encoded = base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
+    signature = hmac_signature(encoded, secret)
+    return f"{encoded}.{signature}"
+
+
+def hmac_signature(value: str, secret: bytes) -> str:
+    import hashlib
+    import hmac
+    return hmac.new(secret, value.encode("ascii"), hashlib.sha256).hexdigest()
+
+
+def verify_oauth_state(state: str) -> dict[str, Any]:
+    try:
+        encoded, signature = state.rsplit(".", 1)
+        secret = get_settings().app_signing_secret.encode("utf-8")
+        if not hmac.compare_digest(signature, hmac_signature(encoded, secret)):
+            raise HTTPException(status_code=400, detail="Invalid OAuth state.")
+        padding = "=" * (-len(encoded) % 4)
+        payload = json.loads(base64.urlsafe_b64decode((encoded + padding).encode("ascii")))
+        expires_at = int(payload.get("expires_at", 0))
+        if expires_at <= int(time.time()):
+            raise HTTPException(status_code=400, detail="Expired OAuth state.")
+        return payload
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid OAuth state.")
+
+
+@app.get("/api/auth/google/start")
+@app.get("/api/py/auth/google/start")
+def google_start(role: str = "candidate", org_name: str = "", org_domain: str = ""):
+    settings = get_settings()
+    if not settings.google_client_id or not settings.google_client_secret or not settings.google_redirect_uri:
+        raise HTTPException(status_code=503, detail="Google sign-in is not configured.")
+    role = role.strip().lower()
+    if role not in ("candidate", "hr"):
+        raise HTTPException(status_code=400, detail="Invalid Google sign-in role.")
+    if role == "hr" and (not org_name.strip() or "." not in org_domain.strip().lower()):
+        raise HTTPException(status_code=400, detail="HR organization name and domain are required.")
+    payload = {
+        "role": role,
+        "org_name": org_name.strip() if role == "hr" else "",
+        "org_domain": org_domain.strip().lower() if role == "hr" else "",
+        "nonce": secrets.token_urlsafe(18),
+        "expires_at": int(time.time()) + 600,
+    }
+    state = sign_oauth_state(payload)
+    params = {
+        "client_id": settings.google_client_id,
+        "redirect_uri": settings.google_redirect_uri,
+        "response_type": "code",
+        "scope": "openid email profile",
+        "state": state,
+        "prompt": "select_account",
+    }
+    query = httpx.QueryParams(params)
+    return RedirectResponse(url=f"https://accounts.google.com/o/oauth2/v2/auth?{query}", status_code=302)
+
+
+@app.get("/api/auth/google/callback")
+@app.get("/api/py/auth/google/callback")
+def google_callback(code: str = "", state: str = ""):
+    if not code or not state:
+        raise HTTPException(status_code=400, detail="Google sign-in was not completed.")
+    payload = verify_oauth_state(state)
+    settings = get_settings()
+    if not settings.google_client_id or not settings.google_client_secret or not settings.google_redirect_uri:
+        raise HTTPException(status_code=503, detail="Google sign-in is not configured.")
+    try:
+        with httpx.Client(timeout=8.0) as client:
+            token_response = client.post("https://oauth2.googleapis.com/token", data={
+                "code": code,
+                "client_id": settings.google_client_id,
+                "client_secret": settings.google_client_secret,
+                "redirect_uri": settings.google_redirect_uri,
+                "grant_type": "authorization_code",
+            })
+            token_response.raise_for_status()
+            id_token = token_response.json().get("id_token")
+            if not id_token:
+                raise HTTPException(status_code=502, detail="Google did not return an identity token.")
+            profile_response = client.get("https://oauth2.googleapis.com/tokeninfo", params={"id_token": id_token})
+            profile_response.raise_for_status()
+            profile = profile_response.json()
+    except Exception:
+        raise HTTPException(status_code=502, detail="Google sign-in is temporarily unavailable.")
+
+    email = str(profile.get("email", "")).strip().lower()
+    full_name = str(profile.get("name", "")).strip()
+    exp = int(profile.get("exp", 0))
+    if str(profile.get("aud", "")) != settings.google_client_id:
+        raise HTTPException(status_code=403, detail="Google identity audience is invalid.")
+    if profile.get("iss") not in ("accounts.google.com", "https://accounts.google.com"):
+        raise HTTPException(status_code=403, detail="Google identity issuer is invalid.")
+    if exp <= int(time.time()) or not profile.get("sub"):
+        raise HTTPException(status_code=403, detail="Google identity token is invalid or expired.")
+    if not email or str(profile.get("email_verified", "false")).lower() not in ("true", "1"):
+        raise HTTPException(status_code=403, detail="A verified Google email is required.")
+    if not full_name:
+        full_name = email.split("@", 1)[0][:120]
+
+    role = payload["role"]
+    with get_db() as db:
+        user = db.fetchone("SELECT * FROM users WHERE email=%s", (email,))
+        if user:
+            if user["role"] != role:
+                raise HTTPException(status_code=403, detail="This Google account is registered for a different role.")
+            user_id = user["id"]
+        else:
+            user_id = str(uuid.uuid4())
+            org_id = None
+            if role == "hr":
+                org_id = str(uuid.uuid4())
+                db.execute("INSERT INTO organizations (id,name,domain,verification_status,created_at) VALUES (%s,%s,%s,'pending',%s)", (org_id, payload["org_name"], payload["org_domain"], utc_iso()))
+            db.execute("INSERT INTO users (id,email,full_name,role,password_hash,org_id,is_blacklisted,is_disabled,credential_version,created_at) VALUES (%s,%s,%s,%s,%s,%s,FALSE,FALSE,1,%s)", (user_id, email, full_name, role, "oauth_google_only", org_id, utc_iso()))
+        raw_token, csrf_token = create_session(db, user_id)
+    response = JSONResponse({"ok": True, "user": {"email": email, "full_name": full_name, "role": role}, "csrf_token": csrf_token})
+    set_session_cookie(response, raw_token)
+    return response
 
 
 @app.post("/api/auth/register")

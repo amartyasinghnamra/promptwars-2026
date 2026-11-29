@@ -1,7 +1,7 @@
 # Agent Handoff — OfferTrust
 
 **Last updated:** 2026-11-29
-**Handoff scope:** MVP functional completion in progress; independent adversarial review completed; GitHub review workflow enabled
+**Handoff scope:** Vercel runtime diagnosis in progress; independent adversarial review completed; GitHub review workflow enabled
 
 ## Official submission source
 
@@ -76,14 +76,14 @@
 
 ## Current project state
 
-- Active branch: `development`, tracking `origin/development`.
-- Latest remote commit: `e2aaf75`.
-- Stable branch: `main` remains on `80f13a5` and is unchanged by development pushes.
+- Active branch: `fix/vercel-runtime-diagnosis` based on `origin/main` `d021a6c`.
+- No fix branch commit/push yet; no deployment performed.
+- Stable branch: `main` remains at `d021a6c` and is untouched by this fix branch.
 - Project: OfferTrust Next.js/FastAPI recruitment offer portal.
 - Architecture: Next.js 15 frontend, stateless FastAPI backend, PostgreSQL production target, Vercel Private Blob target, server-side Gemini adapter.
 - Functional audit: public dashboard and synthetic candidate/HR API journeys observed; fraud/appeal UI remains incomplete.
 - The app is runnable locally with test-only SQLite and memory Blob state.
-- No commit or deployment was created for current remediation/adversarial work.
+- A public candidate deployment exists at https://promptwars-2026-eight.vercel.app. The shell is 200, `/api/health` is degraded, and database-backed `/api/transparency` is 503 because environment variables are unset.
 
 ## Files created or modified
 
@@ -120,7 +120,7 @@
 ## Tests executed
 
 - Backend compile: passed.
-- `pytest -q backend/tests/test_security.py`: 24 passed, 2 FastAPI lifecycle deprecation warnings.
+- Complete backend suite: 29 passed, 2 FastAPI lifecycle deprecation warnings.
 - Synthetic journey: direct run exited 0 after correcting the active-offer index; a pytest E2E regression now covers candidate upload, consent, HR issuance, status update, and HR check.
 - Frontend lint: passed (`tsc --noEmit`).
 - Frontend typecheck: passed (`tsc --noEmit`).
@@ -128,6 +128,8 @@
 - Local backend health: HTTP 200; `db_ok=true`, `blob_configured=true`, `ai_status=unavailable`.
 - Production-mode browser/public proxy: `/` and `/api/transparency` returned HTTP 200 with `BACKEND_URL=http://127.0.0.1:8000`.
 - Synthetic API journey: candidate register/upload/consent 200; HR register/issue offer 200; public verification 200; public aggregate no rows below cohort threshold.
+- Public transparency explorer: 12 fictional demo records added; real API data takes priority; filters and persistent demo disclosure implemented.
+- Google OAuth: Candidate and HR callback logic, signed state, ID-token claim validation, and HR-pending behavior implemented; live Google credentials are not configured.
 - Local frontend: HTTP 200 and public transparency page rendered.
 - Independent negative tests: cross-candidate access, cross-organizational HR access, admin denial, missing/invalid documents, CSRF, Origin, and cookie flags observed.
 
@@ -151,7 +153,7 @@
 
 ## Functional audit status
 
-- Public transparency: WORKING in synthetic SQLite when no cohort is available; API and browser route return 200.
+- Public transparency: WORKING; 12 separate fictional demo records populate first visit; real API records override demo records; company/role filters and 5-record threshold are implemented.
 - Candidate registration/login: WORKING in tests and browser API flow.
 - Candidate profile/session: PARTIAL: `/auth/me`, logout and role session exist; dedicated profile UI is incomplete.
 - Candidate upload: WORKING for synthetic `.txt` and basic validation.
@@ -161,14 +163,25 @@
 - HR official offer issuance: WORKING after verified organization status.
 - Candidate consent controls: WORKING API/UI and HR denial tested.
 - Admin authentication: PARTIAL: login UI/API works for provisioned accounts; public admin creation is correctly denied.
-- Fraud/appeal: PARTIAL: API routes exist; UI workflows are incomplete and not browser-smoked.
+- Fraud/appeal: API routes and synthetic report/decision/appeal/audit test are implemented; browser UI is not fully smoked.
 - Private document access: PARTIAL: authorization and memory Blob tests exist; live SDK/credential transfer unverified.
+
+## Vercel production root cause
+
+- Exact runtime: `DATABASE_URL must be configured as PostgreSQL in Vercel production.`
+- Deployment startup called `ensure_schema()` before `/api/health` could respond.
+- Vercel project had no environment variables configured.
+- Secondary repeated log text referenced Vercel's `vc_handler` import after the startup lifespan failure; the primary application exception is missing `DATABASE_URL`.
+- Fix: startup now catches schema/configuration failure; `/api/health` returns 200 with `status=degraded` and `db_ok=false`; `/api/transparency` returns 503.
+- Python build fix: backend `.python-version` is 3.14 and Vercel `vercel build --yes` passed after generating a Python 3.14 pyproject/uv lock.
 
 ## Vercel preflight blockers
 
 - Vercel Google authentication is complete; CLI reports `Logged in as amartyasinghnamra-6724` on the Hobby team.
+- Vercel project build now passes locally after aligning backend Python to 3.14 and adding uv.lock.
 - `vercel project ls` reports zero projects under `amartya-singh-namra`.
-- No project exists under the account; a project must be created/imported from GitHub before `vercel link` or `vercel build` can proceed.
+- No project exists under the account; a project must be created/imported from GitHub before live deployment.
+- Production environment variables are unset. `/api/health` is degraded and `/api/transparency` is 503 until Neon/Postgres and signing/Blob secrets are configured.
 - `vercel build --yes` is not currently usable until a project is linked.
 - No Vercel project is linked or authenticated in this workspace.
 - Live Neon/PostgreSQL URL and SSL configuration are absent.

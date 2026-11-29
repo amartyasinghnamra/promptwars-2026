@@ -57,3 +57,5 @@ npm-debug.log*
 
 # Local backup files
 *.backup
+.vercel
+.env*
