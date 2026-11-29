@@ -18,10 +18,10 @@ Update this file at session start when stale, after task transitions, test runs,
 - Branch: development (tracking `origin/development`)
 - Working tree: Security remediation implementation in progress; existing planning and source work preserved; root PDF preserved locally
 - Latest implementation commit: `7d012f7` (`fix: proxy API in production frontend builds`)
-- Latest Vercel preflight commit: `9eed952` (`docs: prepare Vercel deployment preflight`)
+- Latest Vercel/E2E commit: `e2aaf75` (`fix: isolate HR duplicate offers and add E2E`)
 - Vercel preflight: AUTHENTICATED; account has zero projects; project creation/link and database/Blob credentials required
 - Current readiness documentation is pending the final docs checkpoint.
-- Development remote sync: UP TO DATE at `9eed952`
+- Development remote sync: UP TO DATE at `e2aaf75`
 - Deployment: NOT CONFIGURED; Vercel preflight documented; no Vercel public URL
 - Last updated: 2026-11-29 12:15 IST
 
@@ -103,7 +103,7 @@ Allowed statuses: BACKLOG, READY, IN_PROGRESS, BLOCKED, IN_REVIEW, DONE, DEFERRE
 | 2026-11-29 | `development` | `ff484ea` | `chore: ignore TypeScript build cache` | .gitignore only | Yes | — |
 | 2026-11-29 | `development` | `f6be1d1` | `fix: tighten MVP authorization and duplicate enforcement` | 22 backend tests; frontend build | Yes | — |
 | 2026-11-29 | `development` | `7d012f7` | `fix: proxy API in production frontend builds` | Frontend lint/type/build; production smoke | Yes | — |
-| 2026-11-29 | `development` | `9eed952` | `docs: prepare Vercel deployment preflight` | Vercel preflight docs; 23 backend tests | Yes | — |
+| 2026-11-29 | `development` | `e2aaf75` | `fix: isolate HR duplicate offers and add E2E` | 24 backend tests; frontend build | Yes | — |
 | 2026-11-29 | `development` | `7fa680c` | `docs: align final hackathon readiness status` | Readiness documentation | Yes | — |
 
 - Known-good commit: `fe0f037`

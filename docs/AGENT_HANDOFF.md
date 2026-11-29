@@ -19,6 +19,13 @@
 
 ## Development checkpoints
 
+### e2aaf75
+
+- Commit: `e2aaf75` (`fix: isolate HR duplicate offers and add E2E`)
+- Branch: `development`
+- Push: SUCCEEDED.
+- Tests: 24 backend tests passed; frontend lint/typecheck/build passed.
+
 ### 9eed952
 
 - Commit: `9eed952` (`docs: prepare Vercel deployment preflight`)
@@ -70,7 +77,7 @@
 ## Current project state
 
 - Active branch: `development`, tracking `origin/development`.
-- Latest remote commit: `9eed952`.
+- Latest remote commit: `e2aaf75`.
 - Stable branch: `main` remains on `80f13a5` and is unchanged by development pushes.
 - Project: OfferTrust Next.js/FastAPI recruitment offer portal.
 - Architecture: Next.js 15 frontend, stateless FastAPI backend, PostgreSQL production target, Vercel Private Blob target, server-side Gemini adapter.
