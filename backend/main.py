@@ -87,19 +87,29 @@ def startup() -> None:
 @app.get("/api/health")
 @app.get("/api/py/health")
 def health() -> dict[str, Any]:
-    db_ok = True
-    blob_configured = False
+    import os
+    db_ok = False
+    database_configured = bool(os.getenv("DATABASE_URL", "").strip())
+    blob_configured = bool(os.getenv("BLOB_READ_WRITE_TOKEN", "").strip()) or (
+        bool(os.getenv("BLOB_STORE_ID", "").strip())
+        and bool(os.getenv("VERCEL_OIDC_TOKEN", "").strip())
+    )
     ai_status = "unavailable"
     try:
         settings = get_settings()
-        blob_configured = is_blob_configured()
         ai_status = "available" if settings.gemini_api_key and settings.ai_external_enabled else "unavailable"
-        with get_db() as db:
-            db.fetchone("SELECT 1 AS ok")
     except Exception:
-        db_ok = False
+        pass
+    if database_configured:
+        try:
+            with get_db() as db:
+                db.fetchone("SELECT 1 AS ok")
+            db_ok = True
+        except Exception:
+            db_ok = False
     return {
-        "status": "ok" if db_ok else "degraded",
+        "status": "ok" if db_ok and blob_configured else "degraded",
+        "database_configured": database_configured,
         "db_ok": db_ok,
         "blob_configured": blob_configured,
         "ai_status": ai_status,

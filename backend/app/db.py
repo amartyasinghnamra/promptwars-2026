@@ -288,4 +288,16 @@ def ensure_schema() -> None:
         db.execute("CREATE INDEX IF NOT EXISTS idx_rate_reset ON rate_limits(window_reset_at)")
         db.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_offers_hr_active_duplicate ON offers(candidate_id, org_id, LOWER(role_title)) WHERE source_type='hr_issued' AND verification_status IN ('Verified', 'Pending Verification')")
         db.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_offers_hr_active_duplicate ON offers(candidate_id, org_id, LOWER(role_title)) WHERE source_type='hr_issued' AND verification_status IN ('Verified', 'Pending Verification')")
+
+        required_tables = {
+            "organizations", "users", "sessions", "rate_limits", "offers",
+            "consent_policies", "notifications", "fraud_reports",
+            "blacklist_entries", "appeals", "audit_logs",
+        }
+        if db.dialect == "postgres":
+            rows = db.fetchall("SELECT table_name FROM information_schema.tables WHERE table_schema='public'")
+            present = {row["table_name"] for row in rows}
+            missing = required_tables - present
+            if missing:
+                raise RuntimeError("Database schema is incomplete.")
     _schema_initialized = True
