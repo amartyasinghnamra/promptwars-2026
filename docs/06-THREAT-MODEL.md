@@ -31,5 +31,11 @@ Auth routes, multipart/signed upload endpoints, HR candidate check, offer-code l
 | TH-009 | **CSRF, SQL injection, brute-force login, or stateless session forgery** | Medium | High | Parameterized PostgreSQL queries; `HttpOnly` `SameSite=Lax` cookies + `X-CSRF-Token` validation; PostgreSQL-backed `rate_limits` (`429`) instead of ephemeral memory. | Low. |
 | TH-010 | **False representation of deterministic rules as AI** | Medium | Medium | Separate `deterministic_flags` and `ai_status`/`ai_findings` fields in API and UI; badge deterministic checks accurately. | Low. |
 
-## Verification evidence
-To be recorded in Milestone `M3` (pytest security/RBAC suite, Next.js bundle secret grep, and live public smoke test).
+## Verification evidence and guarantees
+
+- Current code enforces server-side role checks for implemented HR/Admin/Candidate routes, and public aggregation excludes candidate fields and private Blob paths.
+- The audit hash chain should be described as integrity verification for ordinary row consistency, not tamper-proof storage. A privileged database administrator can rewrite both rows and hashes.
+- An application HMAC proves that a stored record matches its application-generated signature. It does not prove external employer identity or actual employment issuance.
+- Deterministic checks and exact document hashes are not evidence of a visually edited or semantically similar document.
+- External Gemini analysis is disabled by default and the adapter does not transmit raw document text or candidate identity.
+- Remaining verification evidence: PostgreSQL concurrency tests, live Private Blob authorization, malware/PDF structure scanning, full browser journey, deployment smoke test, and a dedicated secret scanner.

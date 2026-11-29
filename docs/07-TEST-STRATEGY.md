@@ -35,4 +35,12 @@
 | TC-009 | NFR-001, SEC-001 | `tsc --noEmit`, `next build`, bundle secret scan | Clean build; zero server secrets in `.next/static` or repo | Planned CI / local |
 
 ## Regression strategy
-Run backend `pytest` + frontend `tsc --noEmit` & `next build` after every coherent slice and before every commit/Vercel deploy.
+
+Run backend `pytest` plus frontend `tsc --noEmit` and `next build` after every coherent slice and before every commit or Vercel deploy.
+
+## Observed baseline
+
+- `2026-11-29`: 9 synthetic backend tests passed with SQLite and memory-Blob test modes.
+- `2026-11-29`: frontend `npm run typecheck` passed.
+- `2026-11-29`: frontend `npm run build` passed; Next.js generated the public `/` route successfully.
+- Remaining: live PostgreSQL, live Blob SDK, browser E2E, dependency audit, concurrent rate-limit/audit tests, and production deployment smoke tests.

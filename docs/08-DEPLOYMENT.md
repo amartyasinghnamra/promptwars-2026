@@ -31,3 +31,11 @@ Do **not** introduce paid services without explicit owner approval.
 ## Rollback
 - Tag `v0.1-working-demo` at Milestone `M1` and preserve known-good tags before major changes.
 - Roll back via `git revert <commit>` and/or promoting the previous known-good deployment in Vercel.
+
+## Current deployment status
+
+- Deployment has not been authorized or performed.
+- Local backend and frontend smoke processes were observed responding on `127.0.0.1:8000` and `127.0.0.1:3000`.
+- Vercel routing and `main:app` entrypoint are implemented in source, but live Vercel/Neon/Blob credentials and a public URL are not available in this workspace.
+- Do not enable `ALLOW_SQLITE_TEST`, `ALLOW_MEMORY_BLOB_TEST`, or `DEMO_MODE` in production.
+- Private Blob storage must use an explicitly private store and verified SDK credentials.

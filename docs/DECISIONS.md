@@ -29,6 +29,13 @@ Record decisions chronologically. Do not silently reverse a decision; add a new 
 - Consequences: Honest, resilient UX offline/unkeyed and ready to enable Gemini instantaneously when a compliant key is added.
 - Related requirements: `FR-003`, `FR-004`, `NFR-002`, `SEC-005`.
 
+## ADR-005 — External AI Disabled by Default
+- Date: 2026-11-29
+- Status: ACCEPTED
+- Context: Candidate documents can contain PII and are untrusted prompt-injection inputs.
+- Decision: Gemini external analysis remains unavailable unless a server operator explicitly sets `AI_EXTERNAL_ANALYSIS=true` and provides `GEMINI_API_KEY`. The current implementation also withholds raw document text and candidate identity from the provider; API-key authentication uses the provider header field supported by the adapter.
+- Consequences: Accurate AI-unavailable behavior is the default. External analysis is not required for deterministic or human review workflows.
+
 ## ADR-004 — Public Transparency Dashboard + Clearly Labeled Demo Mode
 - Date: 2026-11-29
 - Status: ACCEPTED (consistent with approved M1 vertical-slice plan)

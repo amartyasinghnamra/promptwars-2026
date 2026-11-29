@@ -4,8 +4,26 @@
 !.env.example
 *.pem
 *.key
+*.p12
+*.pfx
+*.jks
+*.crt
 secrets/
 credentials/
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.bak
+*.backup
+*.tmp
+.vercel/
+uploads/
+private-documents/
+fixtures/private/
+local-only/
 
 # Dependencies and environments
 node_modules/
@@ -35,3 +53,6 @@ Thumbs.db
 # Logs
 *.log
 npm-debug.log*
+
+# Local backup files
+*.backup

@@ -1,0 +1,116 @@
+# Agent Handoff — OfferTrust
+
+**Last updated:** 2026-11-29
+**Handoff scope:** Independent adversarial review completed; feature implementation paused; GitHub review workflow enabled
+
+## GitHub review workflow
+
+- Stable branch: `main`
+- Review branch: `development`
+- Commits and pushes are authorized on `development` only.
+- No commit, push, or deployment was performed without explicit milestone authorization.
+
+## Current project state
+
+- Branch: `main`, tracking `origin/main`, ahead by 1 existing local commit.
+- Project: OfferTrust Next.js/FastAPI recruitment offer portal.
+- Architecture: Next.js 15 frontend, stateless FastAPI backend, PostgreSQL production target, Vercel Private Blob target, server-side Gemini adapter.
+- The app is runnable locally with test-only SQLite and memory Blob state.
+- No commit or deployment was created for current remediation/adversarial work.
+
+## Files created or modified
+
+- Created: `backend/main.py`, `backend/tests/test_security.py`, `docs/SECURITY_REMEDIATION_PLAN.md`, `docs/SECURITY_REVIEW.md`, `docs/AGENT_HANDOFF.md`, Next.js app files under `frontend/app/`.
+- Modified: `backend/app/config.py`, `backend/app/db.py`, `backend/app/security.py`, `backend/app/blob_store.py`, `backend/app/verifier.py`, `backend/app/ai_adapter.py`, `backend/requirements.txt`, `.env.example`, `.gitignore`, `README.md`, `PROJECT_PROGRESS.md`, relevant threat/test/deployment/decision documents.
+- Root PDF remains untracked locally and must not be staged or committed as a duplicate if the official PDF copy is already tracked under `docs/`.
+
+## Features completed and remaining
+
+### Implemented in source
+
+- Public transparency route with a minimum 5-record cohort.
+- Candidate/HR/Admin registration and login surfaces.
+- Database-backed hashed sessions and logout.
+- CSRF and trusted-origin middleware.
+- Candidate offer upload and private test Blob handling.
+- Candidate consent policy endpoint.
+- Verified-HR official offer issuance.
+- Fraud report, blacklist, and appeal route skeletons.
+- Hash-chained audit append and verification.
+- Explicit Gemini unavailable state.
+- Next.js public dashboard and role workspace shell.
+
+### Remaining
+
+- Live Neon/PostgreSQL migrations and production constraints.
+- Live Vercel Private Blob SDK and credential verification.
+- Complete PDF/image structure validation and malware scanning.
+- External employer identity verification.
+- Full moderation and appeal operational UI.
+- Live concurrent PostgreSQL tests and production CORS/CSP browser verification.
+- Vercel deployment and public smoke testing.
+
+## Tests executed
+
+- Backend compile: passed.
+- `pytest -q backend/tests/test_security.py`: 16 passed, 2 FastAPI lifecycle deprecation warnings.
+- Frontend lint: passed (`tsc --noEmit`).
+- Frontend typecheck: passed (`tsc --noEmit`).
+- Frontend production build: passed; static `/` route generated.
+- Local backend health: HTTP 200; `db_ok=true`, `blob_configured=true`, `ai_status=unavailable`.
+- Local frontend: HTTP 200 and public transparency page rendered.
+- Independent negative tests: cross-candidate access, cross-organizational HR access, admin denial, missing/invalid documents, CSRF, Origin, and cookie flags observed.
+
+## Known bugs and security concerns
+
+### High
+
+1. Test SQLite and memory Blob modes lack a general `ENVIRONMENT=production` guard.
+2. PostgreSQL migration handling does not alter existing tables for new user columns.
+3. Public aggregate filters allow repeated queries that may isolate small cohorts.
+4. Vercel Blob calls are not explicitly fail-closed if the token is missing.
+5. `candidate_document_match` is not a verified candidate/upload-to-official-record match.
+
+### Medium
+
+1. Upload validation lacks complete structure validation and malware scanning.
+2. Logout cookie deletion omits security attributes.
+3. Audit chain remains vulnerable to privileged database rewrite; external append-only protection is absent.
+4. Admin provisioning workflow is incomplete.
+5. `TRUSTED_ORIGINS` currently defaults to localhost and must be explicitly set for deployed origins.
+
+## Known unresolved decisions
+
+- Neon versus an alternate PostgreSQL provider for live deployment.
+- Whether Gemini external analysis is approved and enabled.
+- Initial administrator provisioning method.
+- Vercel routing/deployment approach and live credentials.
+- Public aggregation intersection/minimum-group policy.
+
+## Secret and PII review
+
+- No real credential or private-key pattern found in reachable Git history or staged files by textual scans.
+- Placeholder database text remains in `.env.example`; `.env.example.backup` is an untracked local backup and must not be committed.
+- Synthetic `.example.test` addresses exist in tests only.
+- No dedicated `gitleaks` or `trufflehog` binary was available; scanner coverage is pattern-based.
+
+## Exact next steps in priority order
+
+1. Add general production-environment guards rejecting SQLite, memory Blob, demo mode, weak signing secrets, and test-only variables.
+2. Implement PostgreSQL migrations and unique constraints/indexes for existing/new deployments.
+3. Make public aggregation intersection-resistant with fixed dimensions and stronger group-threshold rules.
+4. Fail closed for missing Blob credentials and verify the installed Vercel SDK on live credentials.
+5. Correct logout cookie attributes and candidate-document match semantics.
+6. Add migrations/startup configuration tests and live PostgreSQL/Blob integration tests.
+7. Complete upload parsing and malware-scanning limitation handling.
+8. Complete admin provisioning and moderation UI after core security fixes.
+9. Re-run backend/frontend/security suites and browser smoke tests.
+10. Obtain explicit approval before commit, push, staging, or deployment.
+
+## Current Git status
+
+- `main` is ahead of `origin/main` by 1 existing commit.
+- Working tree has modified tracked files and untracked source/docs/PDF entries.
+- No staged diff exists.
+- No commit was created for this remediation/adversarial-review work.
+- Do not push or deploy without explicit approval.
