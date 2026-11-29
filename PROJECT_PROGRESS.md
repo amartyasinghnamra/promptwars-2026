@@ -3,87 +3,98 @@
 Update this file at session start when stale, after task transitions, test runs, commits, pushes, deployment/rollback and before session end. Do not mark a task DONE without evidence.
 
 ## Project identity
-- Project: TBD
+- Project: OfferTrust — A Transparent and Verified Recruitment Offer Portal
 - Event: PromptWars × Codex Monarch
-- Repository URL: TBD
-- Owner: TBD
-- Default branch: main (verify)
+- Repository URL: https://github.com/amartyasinghnamra/promptwars-2026 (remote: `https://github.com/amartyasinghnamra/promptwars-2026.git`)
+- Owner: Amartya Singh Namra
+- Default branch: main
 - Live URL: TBD
-- Deployment: GitHub Pages if static architecture permits
-- Deadline: 2026-11-29 17:00 IST (per event information supplied)
+- Deployment: Vercel (Next.js + Python FastAPI runtime) + Neon PostgreSQL (Free tier) + Vercel Private Blob
+- Deadline: 2026-11-29 17:00 IST
 
 ## Current state
-- Phase: DISCOVERY
-- Milestone: M0 — problem definition and repository setup
-- Branch: TBD
-- Working tree: NOT INSPECTED
-- Latest local commit: TBD
-- Latest pushed commit: TBD
-- Remote sync: NOT CONFIGURED
+- Phase: IMPLEMENTATION (M1 starting; M0 planning approved)
+- Milestone: M1 — Foundation & core auth/offers
+- Branch: main (tracking `origin/main`)
+- Working tree: M0 docs ready to commit (`docs/`, `PROJECT_PROGRESS.md`); root PDF preserved locally
+- Latest local commit: `fe0f037` (`chore: initialize PromptWars engineering workspace`)
+- Latest pushed commit: `fe0f037`
+- Remote sync: UP TO DATE at `fe0f037` (M0 commit pending)
 - Deployment: NOT CONFIGURED
-- Last updated: TBD
+- Last updated: 2026-11-29 10:23 IST
 
 ## Next actions
-1. [ ] Receive and interpret actual challenge statement.
-2. [ ] Confirm judging criteria and submission constraints.
-3. [ ] Confirm public GitHub repository URL and inspect remote.
-4. [ ] Create rapid SRS, architecture and threat model.
-5. [ ] Build and deploy the first complete user journey.
+1. [x] Human approved planning baseline, Neon PostgreSQL (free tier), local toolchain setup, and M1 start.
+2. [ ] Commit `M0` planning docs + `docs/PromptWars_2026_Problem_Statement_OfferTrust.pdf`.
+3. [ ] Install & verify Node.js/npm, Python pip/uv, and Vercel CLI.
+4. [ ] Implement & test `M1` vertical slice (Next.js + FastAPI + Neon Postgres schema + auth/CSRF/RBAC + org verify + HR issue offer + Public Transparency).
 
 ## Milestones
 | ID | Milestone | Exit criteria | Status |
 |---|---|---|---|
-| M0 | Definition/setup | Problem, repo, baseline and docs established | BACKLOG |
-| M1 | Vertical slice | Main user journey works end-to-end | BACKLOG |
-| M2 | Core product | Must-have requirements implemented/tested | BACKLOG |
-| M3 | Security/quality | Relevant mitigations and regression checks | BACKLOG |
-| M4 | Public deployment | Public URL and core flow smoke-tested | BACKLOG |
-| M5 | Submission ready | README, demo and both submission links verified | BACKLOG |
+| M0 | Definition/setup | Problem PDF in `docs/`, final stack ADRs, SRS, threat model, test & deploy plans reviewed | DONE |
+| M1 | Foundation & core auth/offers | Next.js + FastAPI skeleton, Postgres schema, stateless auth/CSRF, org verify, HR issue offer, Public Transparency | IN_PROGRESS |
+| M2 | Private Blob, verification & consent | Private Blob upload/download, deterministic checks + Gemini adapter, consent-gated HR lookup | BACKLOG |
+| M3 | Accountability & security hardening | Fraud reports, Admin blacklist/appeals, audit hash chain, UI polish | BACKLOG |
+| M4 | Verification & CI | `pytest`, `tsc`, `next build`, security/RBAC/PII tests pass | BACKLOG |
+| M5 | Public deployment & submission | Live Vercel URL smoke-tested without login, README & Hack2Skill submitted < 17:00 IST | BACKLOG |
 
 ## Task board
 Allowed statuses: BACKLOG, READY, IN_PROGRESS, BLOCKED, IN_REVIEW, DONE, DEFERRED.
 
 | ID | Task | Priority | Status | Requirement IDs | Acceptance/evidence | Commit |
 |---|---|---|---|---|---|---|
-| T-001 | Interpret challenge and judging rubric | MUST | BACKLOG | — | Brief/rubric recorded | — |
-| T-002 | Inspect and connect GitHub repository | MUST | BACKLOG | — | Remote and branch verified | — |
-| T-003 | Create rapid SRS and stories | MUST | BACKLOG | — | Requirements testable | — |
-| T-004 | Architecture and threat model | MUST | BACKLOG | — | Data flow and risks recorded | — |
-| T-005 | Build complete core user journey | MUST | BACKLOG | TBD | Acceptance tests pass | — |
-| T-006 | Configure CI and checks | SHOULD | BACKLOG | — | Workflow/checks pass | — |
-| T-007 | Deploy and smoke-test public site | MUST | BACKLOG | — | URL works without login | — |
-| T-008 | Prepare and submit final entry | MUST | BACKLOG | — | Submission confirmation saved | — |
+| T-001 | Interpret challenge and judging rubric | MUST | DONE | — | `docs/01-PROBLEM-SCOPE.md` + `docs/PromptWars_2026_Problem_Statement_OfferTrust.pdf` | M0 |
+| T-002 | Inspect and connect GitHub repository | MUST | DONE | — | `origin/main` verified at `fe0f037` | `fe0f037` |
+| T-003 | Create rapid SRS and stories | MUST | DONE | FR-001..FR-010, SEC-001..SEC-006 | `docs/02-SRS.md`, `docs/03-USER-STORIES.md` | M0 |
+| T-004 | Architecture, API, test, deploy & threat model | MUST | DONE | SEC-001..SEC-006, INT-001..003 | `docs/04..08`, `docs/DECISIONS.md` aligned to Next.js/FastAPI/Vercel/Neon/Blob | M0 |
+| T-005 | Build vertical slice (`M1`–`M3`) | MUST | IN_PROGRESS | FR-001..FR-010 | Tests & browser journey pass | — |
+| T-006 | Configure CI and security checks (`M4`) | SHOULD | BACKLOG | SEC-001..SEC-006 | CI + security suite pass | — |
+| T-007 | Deploy and smoke-test public site (`M5`) | MUST | BACKLOG | NFR-001 | Vercel URL works without login | — |
+| T-008 | Prepare and submit final entry (`M5`) | MUST | BACKLOG | — | Hack2Skill confirmation saved before 17:00 IST | — |
 
 ## Requirements traceability
 | Requirement ID | Summary | Priority | Story/task | Verification | Status |
 |---|---|---|---|---|---|
-| TBD | Populate from SRS | — | — | — | OPEN |
+| FR-001 | Stateless role-based auth & CSRF | MUST | US-002 / T-005 | TC-002 | OPEN |
+| FR-002 | Admin org verify & HR official offer issuance | MUST | US-002 / T-005 | TC-003 | OPEN |
+| FR-003 | Candidate upload to Private Blob & verification | MUST | US-003 / T-005 | TC-004, TC-007 | OPEN |
+| FR-004 | Deterministic duplicate & CTC-math detection | MUST | US-003 / T-005 | TC-005 | OPEN |
+| FR-005 | Offer lifecycle tracking & notifications | MUST | US-004, US-008 / T-005 | TC-005 | OPEN |
+| FR-006 | Consent-gated HR competing-offer check | MUST | US-004, US-005 / T-005 | TC-006 | OPEN |
+| FR-007 | Public & Admin Transparency Dashboards | MUST | US-001, US-008 / T-005 | TC-001 | OPEN |
+| FR-008 | Fraud reports, Admin review, blacklist & appeals | MUST | US-007 / T-005 | TC-008 | OPEN |
+| FR-009 | Tamper-evident audit trail | SHOULD | US-007 / T-005 | TC-008 | OPEN |
+| FR-010 | Server-authorized Private Blob downloads | MUST | US-006 / T-005 | TC-004 | OPEN |
+| NFR-001..003 | Responsive UI, explicit AI-unavailable, stateless | MUST | US-001..008 / T-005 | TC-007, TC-009 | OPEN |
+| SEC-001..006 | Secrets, CSRF/sessions, RBAC, uploads, AI PII, SQLi | MUST | US-001..007 / T-005, T-006 | TC-001..TC-009 | OPEN |
 
 ## Test log
 | Date/time | Commit | Command/check | Result | Evidence/notes |
 |---|---|---|---|---|
-| TBD | TBD | Baseline pending | NOT RUN | Record actual result |
+| 2026-11-29 10:03 IST | `fe0f037` | Toolchain check (`node`, `npm`, `pip`, `uv`, `vercel`, `python3`, `git`) | OBSERVED | `Python 3.14.4`, `git 2.53.0`, `gh 2.46.0` present; `node`/`npm`/`pnpm`/`pip`/`uv`/`vercel` missing from `PATH` |
 
 ## Risks and blockers
 | ID | Risk | Likelihood | Impact | Mitigation | Status |
 |---|---|---|---|---|---|
-| R-001 | Secret committed or exposed | Medium | High | Ignore env files, inspect staged diff, rotate if leaked | OPEN |
-| R-002 | Private AI key exposed in frontend | Medium | High | Server-side secret only; inspect build output | OPEN |
-| R-003 | Feature breaks working demo | Medium | High | Tests, small commits, recovery tag, smoke test | OPEN |
-| R-004 | Pages cannot host required backend | TBD | High | Decide static/backend architecture before deployment | OPEN |
-| R-005 | Venue connectivity unavailable | TBD | Medium | Local fallback, cache dependencies, hotspot | OPEN |
+| R-001 | Secret committed or exposed | Medium | High | `.gitignore` env files, server-only env vars, inspect diffs | OPEN |
+| R-002 | Private Blob URL leaked publicly | Medium | High | `access: "private"` only; server-authorized stream/signed read | OPEN |
+| R-003 | Real candidate PII sent to unreviewed AI free tier | Medium | High | PII redaction/block in Gemini adapter; default `AI Unavailable` when unkeyed | OPEN |
+| R-004 | Missing local `node`/`npm`/`pip`/`vercel` in `PATH` blocks `M1` build | High | High | Install/enable toolchain with user approval before coding | OPEN |
+| R-005 | Neon/Supabase cold start or Vercel 4.5 MB payload cap | Medium | Medium | DB `pool_pre_ping`/retries; <= 4 MB direct or signed Blob upload | OPEN |
+| R-006 | Feature creep misses `17:00 IST` deadline | Medium | High | Strict vertical slice order, feature freeze `15:15 IST` | OPEN |
 
 ## Git/release log
 | Date/time | Branch | Commit | Summary | Tests | Pushed? | Tag |
 |---|---|---|---|---|---|---|
-| TBD | TBD | TBD | No project commits recorded | — | No | — |
+| 2026-11-29 | `main` | `fe0f037` | `chore: initialize PromptWars engineering workspace` | — | Yes | — |
 
-- Known-good commit: TBD
-- Recovery tag: TBD
-- Remote sync status: NOT CONFIGURED
+- Known-good commit: `fe0f037`
+- Recovery tag: TBD (`v0.1-working-demo` at `M1`/`M2`)
+- Remote sync status: `origin/main` at `fe0f037`; planning updates uncommitted pending approval
 
 ## Deployment record
-- Provider: TBD
+- Provider: Vercel + Neon/Supabase Postgres + Vercel Private Blob
 - Workflow: TBD
 - Public URL: TBD
 - Deployment commit: TBD
@@ -94,20 +105,21 @@ Allowed statuses: BACKLOG, READY, IN_PROGRESS, BLOCKED, IN_REVIEW, DONE, DEFERRE
 ## Bugs / blockers
 | ID | Description | Severity | Reproduction | Status | Next action |
 |---|---|---|---|---|---|
-| — | None recorded | — | — | — | — |
+| B-001 | `node`, `npm`, `pip`/`uv`, and `vercel` CLI absent from `PATH` | High | `which node npm pip3 uv vercel` (`10:03 IST`) | OPEN | User approval to install/configure local toolchain |
+| B-002 | `DATABASE_URL`, `BLOB_READ_WRITE_TOKEN`, and Vercel project not yet provisioned | High | No `.env` or Vercel link | OPEN | User creates/connects free Neon/Supabase & Vercel Hobby Blob |
+| B-003 | `GEMINI_API_KEY` unavailable | Low | Env check | ACCEPTED | Build Gemini adapter + explicit `AI Unavailable` state |
 
 ## Human decisions needed
-- Actual surprise problem statement and rubric.
-- Exact repository URL and confirmation of intended remote.
-- Backend/API/database requirements.
-- Any event restrictions on providers, tools, connectivity or data.
+- Confirm PostgreSQL host (**Neon** vs. **Supabase** free tier) and Vercel account readiness.
+- Approve installing/enabling **Node.js/npm**, Python **`pip`/`uv`**, and **`vercel` CLI** (or confirm existing paths) before `M1` starts.
+- Confirm whether `PromptWars_2026_Problem_Statement_OfferTrust.pdf` in root should be removed now that a copy is in `docs/`, and approve committing `M0` docs.
+- Confirm `ADR-004` (including synthetic `"Demo Data — Non-Production"` accounts for judge testing).
 
 ## Session handoff
-- Completed:
-- In progress:
-- Tests and actual results:
-- Latest branch/commit:
-- Remote push status:
-- Deployment URL and smoke-test:
-- Risks/blockers:
-- Next exact action:
+- Completed: Updated all `docs/01..08`, `docs/DECISIONS.md`, `PROJECT_PROGRESS.md`, and added `docs/PromptWars_2026_Problem_Statement_OfferTrust.pdf`.
+- In progress: Waiting for explicit human approval before coding `M1` or installing dependencies.
+- Tests and actual results: No code tests yet (plan phase only).
+- Latest branch/commit: `main` @ `fe0f037`
+- Remote push status: `origin/main` at `fe0f037` (local planning updates uncommitted).
+- Risks/blockers: `B-001` (local Node/pip/Vercel CLI missing), `B-002` (Postgres & Vercel Private Blob credentials needed at deploy/integration time).
+- Next exact action: Receive approval -> commit `M0` -> install approved toolchain -> build `M1`.
