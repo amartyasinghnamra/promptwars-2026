@@ -54,6 +54,10 @@ OfferTrust has a callable FastAPI core and a public Next.js interface, but it is
 - Local backend health: `db_ok=true`, `blob_configured=true`, `ai_status=unavailable`.
 - Local frontend: HTTP `200` and browser snapshot loaded the public transparency view.
 
+## Latest readiness verification
+
+The implementation now adds explicit production/test-mode guards, PostgreSQL migration/unique-index setup, fixed-dimension public aggregation with a 5-record threshold, Blob credential fail-close checks, and false candidate-document-match prevention. A synthetic five-offer cohort test and provisioned-admin review test are included.
+
 ## Independent adversarial findings
 
 ### High

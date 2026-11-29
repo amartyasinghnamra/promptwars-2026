@@ -9,8 +9,16 @@
 - Review branch: `development`
 - Commits and pushes are authorized on `development` only.
 - No commit, push, or deployment was performed without explicit milestone authorization.
+- Submission status: repository public-visibility is unchanged; deployed URL and LinkedIn post URL are not available; no Cloud Run or Vercel deployment was performed.
 
 ## Development checkpoints
+
+### f6be1d1
+
+- Commit: `f6be1d1` (`fix: tighten MVP authorization and duplicate enforcement`)
+- Branch: `development`
+- Push: SUCCEEDED; remote `origin/development` points to `f6be1d1`.
+- Tests: 22 backend passed; frontend lint/typecheck/build passed after the fix.
 
 ### 284ce9c
 
@@ -35,7 +43,7 @@
 
 ## Current project state
 
-- Active branch: `development`, tracking `origin/development` at `284ce9c`.
+- Active branch: `development`, tracking `origin/development` at `f6be1d1`.
 - Stable branch: `main` remains on `80f13a5` and is unchanged by development pushes.
 - Project: OfferTrust Next.js/FastAPI recruitment offer portal.
 - Architecture: Next.js 15 frontend, stateless FastAPI backend, PostgreSQL production target, Vercel Private Blob target, server-side Gemini adapter.
@@ -73,12 +81,12 @@
 - External employer identity verification.
 - Full moderation and appeal operational UI.
 - Live concurrent PostgreSQL tests and production CORS/CSP browser verification.
-- Vercel deployment and public smoke testing.
+- Vercel or Cloud Run deployment and public smoke testing; a Vercel URL would not establish a Cloud Run URL.
 
 ## Tests executed
 
 - Backend compile: passed.
-- `pytest -q backend/tests/test_security.py`: 18 passed, 2 FastAPI lifecycle deprecation warnings.
+- `pytest -q backend/tests/test_security.py`: 22 passed, 2 FastAPI lifecycle deprecation warnings.
 - Frontend lint: passed (`tsc --noEmit`).
 - Frontend typecheck: passed (`tsc --noEmit`).
 - Frontend production build: passed; static `/` route generated.

@@ -67,8 +67,10 @@ OFFERTRUST_TEST=1 ALLOW_SQLITE_TEST=1 ALLOW_MEMORY_BLOB_TEST=1 PYTHONPATH=backen
 cd frontend && npm run typecheck && npm run build
 ```
 
-Latest observed result: 9 backend tests passed; frontend typecheck and production build passed.
+Latest observed result: 22 backend tests passed; frontend lint, typecheck, and production build passed.
 
 ## Status
 
 See `PROJECT_PROGRESS.md` and `docs/SECURITY_REMEDIATION_PLAN.md`. This repository is not claimed production-secure or deployed.
+
+A Vercel URL, if obtained, is not evidence of a Google Cloud Run URL. Cloud Run deployment requires a separately verified Cloud Run service URL and public access. No Cloud Run or Vercel deployment has been performed.
