@@ -10,7 +10,16 @@
 - Commits and pushes are authorized on `development` only.
 - No commit, push, or deployment was performed without explicit milestone authorization.
 
-## Development checkpoint — 8997aa2
+## Development checkpoints
+
+### 42d122f
+
+- Commit: `42d122f` (`feat: complete MVP candidate and HR workflows`)
+- Branch: `development`
+- Push: SUCCEEDED; remote `origin/development` points to `42d122f`.
+- Files: backend, frontend MVP, tests, Vercel config, handoff/progress documentation.
+
+### 8997aa2
 
 - Commit: `8997aa2` (`docs: add security review and development handoff`)
 - Branch: `development`
@@ -20,7 +29,7 @@
 
 ## Current project state
 
-- Active branch: `development`, tracking `origin/development`.
+- Active branch: `development`, tracking `origin/development` at `42d122f`.
 - Stable branch: `main` remains on `80f13a5` and is unchanged by development pushes.
 - Project: OfferTrust Next.js/FastAPI recruitment offer portal.
 - Architecture: Next.js 15 frontend, stateless FastAPI backend, PostgreSQL production target, Vercel Private Blob target, server-side Gemini adapter.
@@ -138,6 +147,6 @@
 
 - `main` is ahead of `origin/main` by 1 existing commit.
 - Working tree has modified tracked files and untracked source/docs/PDF entries.
-- No staged diff exists.
-- No commit was created for this remediation/adversarial-review work.
+- MVP implementation commit `42d122f` is pushed to `development`.
+- No staged diff currently expected until the handoff/progress follow-up is committed.
 - Do not push or deploy without explicit approval.
