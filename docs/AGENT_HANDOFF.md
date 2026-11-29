@@ -3,6 +3,12 @@
 **Last updated:** 2026-11-29
 **Handoff scope:** MVP functional completion in progress; independent adversarial review completed; GitHub review workflow enabled
 
+## Official submission source
+
+- https://hack2skill.com/event/promptwars-x-codex-monarch/?sectionid=6ab9ee62b74a2f2e655b6b0d
+- Required: public GitHub repository and working project link opening without login.
+- Provider-specific Cloud Run requirement: not stated on the exact official page.
+
 ## GitHub review workflow
 
 - Stable branch: `main`
@@ -12,6 +18,13 @@
 - Submission status: repository public-visibility is unchanged; deployed URL and LinkedIn post URL are not available; no Vercel deployment was performed.
 
 ## Development checkpoints
+
+### 9eed952
+
+- Commit: `9eed952` (`docs: prepare Vercel deployment preflight`)
+- Branch: `development`
+- Push: SUCCEEDED.
+- Added: Vercel-only deployment decision, FastAPI Python pin, and current test/preflight evidence.
 
 ### 7d012f7
 
@@ -57,7 +70,7 @@
 ## Current project state
 
 - Active branch: `development`, tracking `origin/development`.
-- Latest known remote commit before this preflight: `8a0c111`; current Vercel preflight changes are not yet committed.
+- Latest remote commit: `9eed952`.
 - Stable branch: `main` remains on `80f13a5` and is unchanged by development pushes.
 - Project: OfferTrust Next.js/FastAPI recruitment offer portal.
 - Architecture: Next.js 15 frontend, stateless FastAPI backend, PostgreSQL production target, Vercel Private Blob target, server-side Gemini adapter.
