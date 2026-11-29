@@ -32,12 +32,48 @@ type Offer = {
   review_note: string;
 };
 
+const DEMO_TRANSPARENCY: TransparencyItem[] = [
+  { company: "Northstar Labs", role: "Software Engineer", count: 8, min_ctc: 12, max_ctc: 18 },
+  { company: "Northstar Labs", role: "Product Analyst", count: 6, min_ctc: 9, max_ctc: 14 },
+  { company: "BluePeak Systems", role: "Backend Engineer", count: 7, min_ctc: 15, max_ctc: 22 },
+  { company: "BluePeak Systems", role: "QA Engineer", count: 5, min_ctc: 7, max_ctc: 11 },
+  { company: "Greenline Mobility", role: "Data Analyst", count: 9, min_ctc: 8, max_ctc: 13 },
+  { company: "Greenline Mobility", role: "Mechanical Engineer", count: 6, min_ctc: 6, max_ctc: 10 },
+  { company: "Aster Health", role: "Clinical Analyst", count: 5, min_ctc: 10, max_ctc: 16 },
+  { company: "Aster Health", role: "Frontend Engineer", count: 7, min_ctc: 11, max_ctc: 17 },
+  { company: "Redwood Cloud", role: "DevOps Engineer", count: 8, min_ctc: 16, max_ctc: 24 },
+  { company: "Redwood Cloud", role: "Security Analyst", count: 6, min_ctc: 14, max_ctc: 21 },
+  { company: "Orbit Commerce", role: "Business Analyst", count: 5, min_ctc: 8, max_ctc: 12 },
+  { company: "Orbit Commerce", role: "Full Stack Engineer", count: 10, min_ctc: 13, max_ctc: 20 },
+];
+
 type User = {
   id: string;
   email: string;
   full_name: string;
   role: "candidate" | "hr" | "admin";
 };
+
+function GoogleHrButton() {
+  return (
+    <button
+      type="button"
+      onClick={(event) => {
+        const form = event.currentTarget.form;
+        if (!form) return;
+        const data = new FormData(form);
+        const orgName = String(data.get("org_name") || "");
+        const orgDomain = String(data.get("org_domain") || "");
+        if (!orgName || !orgDomain.includes(".")) {
+          window.alert("Enter organization name and domain before Google sign-in.");
+          return;
+        }
+        const params = new URLSearchParams({ role: "hr", org_name: orgName, org_domain: orgDomain });
+        window.location.href = `/api/auth/google/start?${params.toString()}`;
+      }}
+    >Continue with Google</button>
+  );
+}
 
 export default function Home() {
   const [active, setActive] = useState<"public" | "candidate" | "hr" | "admin">("public");
@@ -49,6 +85,9 @@ export default function Home() {
   const [candidateOffers, setCandidateOffers] = useState<Offer[]>([]);
   const [consentMode, setConsentMode] = useState("none");
   const [organizations, setOrganizations] = useState<Org[]>([]);
+  const [companyFilter, setCompanyFilter] = useState("All companies");
+  const [roleFilter, setRoleFilter] = useState("All roles");
+  const [realDataAvailable, setRealDataAvailable] = useState(false);
 
   async function api(path: string, init?: RequestInit) {
     const response = await fetch(path, {
@@ -71,10 +110,16 @@ export default function Home() {
         return response.json();
       })
       .then((data) => {
-        setItems(data.items || []);
-        setPublicStatus(data.items?.length ? "Verified aggregate offers only" : "No public aggregates meet the 5-offer privacy threshold.");
+        const realItems = data.items || [];
+        setItems(realItems);
+        setRealDataAvailable(realItems.length > 0);
+        setPublicStatus(realItems.length ? "Verified aggregate offers only" : "No public aggregates meet the 5-offer privacy threshold.");
       })
-      .catch((error: Error) => setPublicStatus(error.message));
+      .catch((error: Error) => {
+        setItems([]);
+        setRealDataAvailable(false);
+        setPublicStatus(error.message);
+      });
   }, []);
 
   async function registerOrLogin(event: FormEvent<HTMLFormElement>, mode: "register" | "login") {
@@ -206,6 +251,14 @@ export default function Home() {
     }
   }
 
+  const activeTransparency = items.length ? items : DEMO_TRANSPARENCY;
+  const filteredTransparency = activeTransparency.filter((item) =>
+    (companyFilter === "All companies" || item.company === companyFilter)
+    && (roleFilter === "All roles" || item.role === roleFilter)
+  );
+  const companyOptions = Array.from(new Set(activeTransparency.map((item) => item.company))).sort();
+  const roleOptions = Array.from(new Set(activeTransparency.map((item) => item.role))).sort();
+
   return (
     <main>
       <header className="topbar">
@@ -227,21 +280,36 @@ export default function Home() {
           <div className="intro">
             <p className="eyebrow">Recruitment integrity, public view</p>
             <h1>Compensation trends without candidate identities.</h1>
-            <p>Offers shown here are verified official records. Small cohorts are withheld.</p>
+            <p>{realDataAvailable ? "Real API aggregates take priority. Small cohorts are withheld." : "Illustrative demo data — not verified offers."}</p>
           </div>
           <div className="trust-strip">
             <span>Deterministic verification</span>
             <span>5-offer minimum cohort</span>
             <span>AI insights disabled by default</span>
           </div>
+          {!realDataAvailable && <p className="demo-banner" role="note">Illustrative demo data — not verified offers.</p>}
+          <div className="explorer-filters">
+            <label>Company
+              <select value={companyFilter} onChange={(event) => setCompanyFilter(event.target.value)}>
+                <option>All companies</option>
+                {companyOptions.map((company) => <option key={company}>{company}</option>)}
+              </select>
+            </label>
+            <label>Role
+              <select value={roleFilter} onChange={(event) => setRoleFilter(event.target.value)}>
+                <option>All roles</option>
+                {roleOptions.map((role) => <option key={role}>{role}</option>)}
+              </select>
+            </label>
+          </div>
           <div className="table-shell">
-            <div className="table-head"><span>Company</span><span>Role</span><span>Verified offers</span><span>CTC range</span></div>
-            {items.map((item) => (
+            <div className="table-head"><span>Company</span><span>Role</span><span>{realDataAvailable ? "Verified offers" : "Illustrative offers"}</span><span>CTC range (Lakhs)</span></div>
+            {filteredTransparency.map((item) => (
               <div className="table-row" key={`${item.company}-${item.role}`}>
                 <strong>{item.company}</strong><span>{item.role}</span><span>{item.count}</span><span>{item.min_ctc.toLocaleString()} - {item.max_ctc.toLocaleString()}</span>
               </div>
             ))}
-            {!items.length && <p className="empty">{publicStatus}</p>}
+            {!filteredTransparency.length && <p className="empty">No records match these filters.</p>}
           </div>
         </section>
       )}
@@ -263,6 +331,7 @@ export default function Home() {
             ) : (
               <>
                 <h1>Sign in to OfferTrust</h1>
+                <a className="google-button" href={`/api/auth/google/start?role=${active}`}>Continue with Google</a>
                 <form onSubmit={(event) => registerOrLogin(event, "login")}>
                   <label>Email<input name="email" type="email" required autoComplete="email" /></label>
                   <label>Password<input name="password" type="password" required minLength={8} autoComplete="current-password" /></label>
@@ -276,6 +345,7 @@ export default function Home() {
                   {active === "hr" && <><label>Organization<input name="org_name" required /></label><label>Organization domain<input name="org_domain" required placeholder="example.com" /></label></>}
                   <input type="hidden" name="role" value={active} />
                   <button type="submit">Create {active} account</button>
+                  {active === "hr" && <GoogleHrButton />}
                 </form>
               </>
             )}

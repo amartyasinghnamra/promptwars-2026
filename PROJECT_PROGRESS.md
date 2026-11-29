@@ -15,15 +15,15 @@ Update this file at session start when stale, after task transitions, test runs,
 ## Current state
 - Phase: IMPLEMENTATION (M1 starting; M0 planning approved)
 - Milestone: M1 — Foundation & core auth/offers
-- Branch: development (tracking `origin/development`)
+- Branch: fix/vercel-runtime-diagnosis (based on origin/main d021a6c)
 - Working tree: Security remediation implementation in progress; existing planning and source work preserved; root PDF preserved locally
 - Latest implementation commit: `7d012f7` (`fix: proxy API in production frontend builds`)
-- Latest Vercel/E2E commit: `e2aaf75` (`fix: isolate HR duplicate offers and add E2E`)
-- Vercel preflight: AUTHENTICATED; account has zero projects; project creation/link and database/Blob credentials required
-- Current readiness documentation is pending the final docs checkpoint.
-- Development remote sync: UP TO DATE at `e2aaf75`
-- Deployment: NOT CONFIGURED; Vercel preflight documented; no Vercel public URL
-- Last updated: 2026-11-29 12:15 IST
+- Fix branch: `fix/vercel-runtime-diagnosis` based on `origin/main` `d021a6c`
+- Vercel runtime root cause: missing production `DATABASE_URL` and environment variables.
+- Vercel build: PASSED after Python 3.14 and uv lock alignment.
+- No deployment performed; no fix commit/push yet.
+- Deployment: CANDIDATE DEPLOYED at https://promptwars-2026-eight.vercel.app; public shell 200, `/api/health` degraded, `/api/transparency` 503 because database/Blob environment variables are unset
+- Last updated: 2026-11-29 14:36 IST
 
 ## Next actions
 1. [x] Human approved planning baseline, Neon PostgreSQL (free tier), local toolchain setup, and M1 start.
@@ -75,7 +75,8 @@ Allowed statuses: BACKLOG, READY, IN_PROGRESS, BLOCKED, IN_REVIEW, DONE, DEFERRE
 | Date/time | Commit | Command/check | Result | Evidence/notes |
 |---|---|---|---|---|
 | 2026-11-29 10:03 IST | `fe0f037` | Toolchain check (`node`, `npm`, `pip`, `uv`, `vercel`, `python3`, `git`) | OBSERVED | Initial handoff showed missing tools; later verification found Node `22.23.5`, npm `10.9.9`, Python `3.14.9`, uv `0.13.10`, and Vercel CLI `68.0.0` available. |
-| 2026-11-29 12:15 IST | development | `pytest -q backend/tests/test_security.py` | 24 passed, 2 warnings | Added synthetic candidate/HR E2E and corrected source-specific duplicate index. |
+| 2026-11-29 14:20 IST | fix/vercel-runtime-diagnosis | `pytest -q` | 29 passed, 2 warnings | Complete backend suite including fraud/appeal and OAuth coverage. |
+| 2026-11-29 14:21 IST | fix/vercel-runtime-diagnosis | frontend lint/typecheck/build + `vercel build --yes` | passed | Frontend and Python 3.14/Vercel build completed locally. |
 | 2026-11-29 12:30 IST | development | `vercel build --yes` | Blocked | Vercel CLI reported an invalid token; no deployment or resources created. |
 | 2026-11-29 12:31 IST | development | GitHub API + `git ls-remote` | OBSERVED | Repository is public; `.git` is 1.5 MB; remote branches are `main` and `development`. |
 | 2026-11-29 06:19 IST | development | `npm run lint && npm run typecheck && npm run build` | passed | Next.js 15 MVP UI compiled and generated `/`. |

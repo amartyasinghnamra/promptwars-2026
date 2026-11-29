@@ -53,11 +53,14 @@ form { display: grid; gap: 12px; }
 label { display: grid; gap: 6px; font-family: "Trebuchet MS", sans-serif; font-size: 13px; }
 input, select { min-height: 42px; border: 1px solid var(--line); background: white; padding: 8px 10px; }
 form button, .workspace button { min-height: 44px; border: 0; background: var(--ink); color: white; padding: 10px 14px; }
+.google-button { display: inline-block; margin-bottom: 14px; min-height: 44px; line-height: 44px; text-align: center; border: 1px solid var(--line); background: white; color: var(--ink); text-decoration: none; }
 .workspace { padding-block: 48px; }
 .workspace h1 { font-size: 48px; }
 .upload-form { max-width: 720px; display: grid; grid-template-columns: repeat(2, 1fr); }
 .upload-form label:last-of-type, .upload-form button { grid-column: 1 / -1; }
 .privacy-note { max-width: 720px; border-left: 3px solid var(--green); padding-left: 12px; line-height: 1.5; }
+.demo-banner { margin: 16px 0 8px; border-left: 3px solid var(--orange); background: #fff9ed; padding: 10px 12px; font-family: "Trebuchet MS", sans-serif; }
+.explorer-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
 @media (max-width: 720px) {
   .topbar { grid-template-columns: 1fr auto; }
   .topbar nav { grid-row: 2; grid-column: 1 / -1; overflow-x: auto; }
@@ -65,6 +68,7 @@ form button, .workspace button { min-height: 44px; border: 0; background: var(--
   .trust-strip span { border-right: 0; border-bottom: 1px solid var(--line); }
   .table-head { display: none; }
   .table-row { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .explorer-filters { grid-template-columns: 1fr; }
   .upload-form { grid-template-columns: 1fr; }
   .upload-form label:last-of-type, .upload-form button { grid-column: auto; }
 }

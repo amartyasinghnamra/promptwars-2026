@@ -54,6 +54,14 @@ OfferTrust has a callable FastAPI core and a public Next.js interface, but it is
 - Local backend health: `db_ok=true`, `blob_configured=true`, `ai_status=unavailable`.
 - Local frontend: HTTP `200` and browser snapshot loaded the public transparency view.
 
+## Latest runtime diagnosis
+
+A public transparency demo dataset exists only in the frontend and is never written to or returned by production API records. Real aggregate API records override demo rows. The complete suite includes synthetic fraud/report/appeal/audit, OAuth Candidate/HR, and private-document authorization coverage.
+
+## Latest runtime diagnosis
+
+The live Vercel runtime failed startup because no environment variables were configured and `DATABASE_URL` was missing in production. `/api/health` now returns degraded 200 when configuration/database is unavailable, and `/api/transparency` returns 503 rather than crashing startup. Vercel build passed after aligning backend Python 3.14 and adding a lockfile. Live database and private Blob functionality remain unverified.
+
 ## Latest readiness verification
 
 Latest implementation: `7d012f7`. Production Next.js builds now proxy `/api/*` through `BACKEND_URL`; local smoke returned 200 for `/` and `/api/transparency`.
