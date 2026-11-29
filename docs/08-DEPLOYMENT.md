@@ -32,6 +32,16 @@ Do **not** introduce paid services without explicit owner approval.
 - Tag `v0.1-working-demo` at Milestone `M1` and preserve known-good tags before major changes.
 - Roll back via `git revert <commit>` and/or promoting the previous known-good deployment in Vercel.
 
+## Cloud Run readiness decision
+
+The repository is prepared for two separate Cloud Run containers: `offertrust-backend` and `offertrust-frontend`. Backend Docker/port/startup configuration is in `backend/Dockerfile`; frontend standalone/Docker configuration is in `frontend/Dockerfile` and `frontend/next.config.ts`.
+
+Cloud Run is not confirmed mandatory by tracked repository evidence. The official event checklist requires a public URL; Vercel and Cloud Run are both deployment options unless the authenticated Hack2Skill form requires a specific URL field.
+
+No Cloud Run URL exists, no live database exists, no private Blob credential exists, and no deployment has been performed.
+
+See `docs/DEPLOYMENT_DECISION.md` for exact evidence sources, required services, IAM roles, environment variables and commands.
+
 ## Current deployment status
 
 - Deployment has not been authorized or performed.

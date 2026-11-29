@@ -73,4 +73,4 @@ Latest observed result: 22 backend tests passed; frontend lint, typecheck, and p
 
 See `PROJECT_PROGRESS.md` and `docs/SECURITY_REMEDIATION_PLAN.md`. This repository is not claimed production-secure or deployed.
 
-A Vercel URL, if obtained, is not evidence of a Google Cloud Run URL. Cloud Run deployment requires a separately verified Cloud Run service URL and public access. No Cloud Run or Vercel deployment has been performed.
+A public Vercel URL is not evidence of a Google Cloud Run URL. Cloud Run is ready as a two-service container deployment; no Cloud Run or Vercel deployment has been performed. See `docs/DEPLOYMENT_DECISION.md` for evidence sources, commands, account prerequisites and blockers.
