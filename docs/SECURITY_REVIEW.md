@@ -56,6 +56,9 @@ OfferTrust has a callable FastAPI core and a public Next.js interface, but it is
 
 ## Latest readiness verification
 
+Latest implementation: `7d012f7`. Production Next.js builds now proxy `/api/*` through `BACKEND_URL`; local smoke returned 200 for `/` and `/api/transparency`.
+
+
 The implementation now adds explicit production/test-mode guards, PostgreSQL migration/unique-index setup, fixed-dimension public aggregation with a 5-record threshold, Blob credential fail-close checks, and false candidate-document-match prevention. A synthetic five-offer cohort test and provisioned-admin review test are included.
 
 ## Independent adversarial findings

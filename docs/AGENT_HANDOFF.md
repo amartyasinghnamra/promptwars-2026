@@ -13,6 +13,13 @@
 
 ## Development checkpoints
 
+### 7d012f7
+
+- Commit: `7d012f7` (`fix: proxy API in production frontend builds`)
+- Branch: `development`
+- Push: SUCCEEDED.
+- Evidence: frontend lint/typecheck/build passed; production `/` and `/api/transparency` smoke returned 200.
+
 ### 7fa680c
 
 - Commit: `7fa680c` (`docs: align final hackathon readiness status`)
@@ -50,7 +57,7 @@
 ## Current project state
 
 - Active branch: `development`, tracking `origin/development`.
-- Latest implementation commit: `f6be1d1`; latest readiness docs checkpoint: `7fa680c`.
+- Latest implementation commit: `7d012f7`; prior readiness docs checkpoint: `37d52f3`.
 - Stable branch: `main` remains on `80f13a5` and is unchanged by development pushes.
 - Project: OfferTrust Next.js/FastAPI recruitment offer portal.
 - Architecture: Next.js 15 frontend, stateless FastAPI backend, PostgreSQL production target, Vercel Private Blob target, server-side Gemini adapter.
@@ -98,7 +105,7 @@
 - Frontend typecheck: passed (`tsc --noEmit`).
 - Frontend production build: passed; static `/` route generated.
 - Local backend health: HTTP 200; `db_ok=true`, `blob_configured=true`, `ai_status=unavailable`.
-- Local browser/public proxy: `/` and `/api/transparency` returned HTTP 200; browser public empty-state rendered correctly.
+- Production-mode browser/public proxy: `/` and `/api/transparency` returned HTTP 200 with `BACKEND_URL=http://127.0.0.1:8000`.
 - Synthetic API journey: candidate register/upload/consent 200; HR register/issue offer 200; public verification 200; public aggregate no rows below cohort threshold.
 - Local frontend: HTTP 200 and public transparency page rendered.
 - Independent negative tests: cross-candidate access, cross-organizational HR access, admin denial, missing/invalid documents, CSRF, Origin, and cookie flags observed.
