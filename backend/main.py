@@ -299,7 +299,7 @@ async def issue_offer(request: Request) -> dict[str, Any]:
         org = db.fetchone("SELECT name FROM organizations WHERE id = %s", (session["org_id"],))
         candidate = db.fetchone("SELECT id FROM users WHERE email = %s AND role = 'candidate'", (candidate_email,))
         if candidate:
-            active_duplicate = db.fetchone("SELECT id FROM offers WHERE candidate_id=%s AND LOWER(company_name)=LOWER(%s) AND LOWER(role_title)=LOWER(%s) AND verification_status IN ('Verified','Pending Verification')", (candidate["id"], org["name"], role_title))
+            active_duplicate = db.fetchone("SELECT id FROM offers WHERE candidate_id=%s AND source_type='hr_issued' AND LOWER(company_name)=LOWER(%s) AND LOWER(role_title)=LOWER(%s) AND verification_status IN ('Verified','Pending Verification')", (candidate["id"], org["name"], role_title))
             if active_duplicate:
                 raise HTTPException(status_code=409, detail="An active duplicate offer already exists.")
         candidate_id = candidate["id"] if candidate else None

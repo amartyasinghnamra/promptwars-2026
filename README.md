@@ -67,10 +67,10 @@ OFFERTRUST_TEST=1 ALLOW_SQLITE_TEST=1 ALLOW_MEMORY_BLOB_TEST=1 PYTHONPATH=backen
 cd frontend && npm run typecheck && npm run build
 ```
 
-Latest observed result: 22 backend tests passed; frontend lint, typecheck, and production build passed.
+Latest observed result: 23 backend tests passed; frontend lint, typecheck, and production build passed.
 
 ## Status
 
 See `PROJECT_PROGRESS.md` and `docs/SECURITY_REMEDIATION_PLAN.md`. This repository is not claimed production-secure or deployed.
 
-A public Vercel URL is not evidence of a Google Cloud Run URL. Cloud Run is ready as a two-service container deployment; no Cloud Run or Vercel deployment has been performed. See `docs/DEPLOYMENT_DECISION.md` for evidence sources, commands, account prerequisites and blockers.
+Vercel is the selected deployment target. The exact official PromptWars × Codex Monarch page requires a public GitHub repository and a working project link that opens without login; it does not mandate Cloud Run or another provider. No Vercel deployment, live database, private Blob store, or public URL exists yet. See `docs/DEPLOYMENT_DECISION.md`.

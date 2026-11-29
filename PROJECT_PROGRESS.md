@@ -17,10 +17,11 @@ Update this file at session start when stale, after task transitions, test runs,
 - Milestone: M1 — Foundation & core auth/offers
 - Branch: development (tracking `origin/development`)
 - Working tree: Security remediation implementation in progress; existing planning and source work preserved; root PDF preserved locally
-- Latest commit: `99d0e1c` (`docs: record Cloud Run readiness checkpoint`)
-- Latest implementation/deployment preflight commit: `d47d39e` (`docs: add Cloud Run deployment preflight`)
-- Development remote sync: UP TO DATE at `99d0e1c`
-- Deployment: NOT CONFIGURED; local backend/frontend smoke servers observed; no Cloud Run or Vercel public URL
+- Latest implementation commit: `7d012f7` (`fix: proxy API in production frontend builds`)
+- Vercel preflight: IN_PROGRESS; no deployment performed
+- Current readiness documentation is pending the final docs checkpoint.
+- Development remote sync: UP TO DATE at `7d012f7` before the final docs commit
+- Deployment: NOT CONFIGURED; Vercel preflight documented; no Vercel public URL
 - Last updated: 2026-11-29 12:15 IST
 
 ## Next actions
@@ -73,7 +74,9 @@ Allowed statuses: BACKLOG, READY, IN_PROGRESS, BLOCKED, IN_REVIEW, DONE, DEFERRE
 | Date/time | Commit | Command/check | Result | Evidence/notes |
 |---|---|---|---|---|
 | 2026-11-29 10:03 IST | `fe0f037` | Toolchain check (`node`, `npm`, `pip`, `uv`, `vercel`, `python3`, `git`) | OBSERVED | Initial handoff showed missing tools; later verification found Node `22.23.5`, npm `10.9.9`, Python `3.14.9`, uv `0.13.10`, and Vercel CLI `68.0.0` available. |
-| 2026-11-29 12:15 IST | development | `pytest -q backend/tests/test_security.py` | 22 passed, 2 warnings | Added duplicate, public cohort, admin review, Blob fail-close, candidate-role, and unverified-org tests. |
+| 2026-11-29 12:15 IST | development | `pytest -q backend/tests/test_security.py` | 23 passed, 2 warnings | Added production test-mode guard plus duplicate, public cohort, admin review, Blob fail-close, candidate-role, and unverified-org tests. |
+| 2026-11-29 12:30 IST | development | `vercel build --yes` | Blocked | Vercel CLI reported an invalid token; no deployment or resources created. |
+| 2026-11-29 12:31 IST | development | GitHub API + `git ls-remote` | OBSERVED | Repository is public; `.git` is 1.5 MB; remote branches are `main` and `development`. |
 | 2026-11-29 06:19 IST | development | `npm run lint && npm run typecheck && npm run build` | passed | Next.js 15 MVP UI compiled and generated `/`. |
 | 2026-11-29 05:32 IST | working tree | Local backend/frontend HTTP smoke | passed | Backend `/api/health` returned 200; frontend `/` returned 200. |
 
@@ -99,8 +102,6 @@ Allowed statuses: BACKLOG, READY, IN_PROGRESS, BLOCKED, IN_REVIEW, DONE, DEFERRE
 | 2026-11-29 | `development` | `ff484ea` | `chore: ignore TypeScript build cache` | .gitignore only | Yes | — |
 | 2026-11-29 | `development` | `f6be1d1` | `fix: tighten MVP authorization and duplicate enforcement` | 22 backend tests; frontend build | Yes | — |
 | 2026-11-29 | `development` | `7d012f7` | `fix: proxy API in production frontend builds` | Frontend lint/type/build; production smoke | Yes | — |
-| 2026-11-29 | `development` | `d47d39e` | `docs: add Cloud Run deployment preflight` | 22 backend tests; frontend build | Yes | — |
-| 2026-11-29 | `development` | `99d0e1c` | `docs: record Cloud Run readiness checkpoint` | Readiness tracker update | Yes | — |
 | 2026-11-29 | `development` | `7fa680c` | `docs: align final hackathon readiness status` | Readiness documentation | Yes | — |
 
 - Known-good commit: `fe0f037`

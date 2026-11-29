@@ -1,190 +1,188 @@
-# OfferTrust Deployment Decision
+# OfferTrust Vercel Deployment Decision
 
+**Status:** Vercel preflight complete; no deployment performed
 **Decision date:** 2026-11-29
-**Status:** Pre-deployment; no deployment performed
 
-## Event requirement conclusion
+## Official submission evidence
 
-The tracked official OfferTrust problem/scope records require:
+The exact official event page is:
+- https://hack2skill.com/event/promptwars-x-codex-monarch/?sectionid=6ab9ee62b74a2f2e655b6b0d
 
-- A public GitHub repository.
-- A public project URL that opens without login.
-- A working deployed core journey.
-- No deployment URL provider is named as mandatory in the tracked repository evidence.
+The page explicitly requires:
+- A public GitHub repository link.
+- A working project link that opens without login.
+- A short description of what was built and how AI was used.
+- Both links for evaluation; private repositories or non-working links may not be evaluated.
+- Generative AI use is mandatory.
 
-Evidence:
+The exact page does not require Google Cloud Run or name Vercel. It requires a publicly accessible working project link, so Vercel is a valid target unless the authenticated submission form later imposes an additional provider restriction.
 
-- [PromptWars event mode](https://github.com/amartyasinghnamra/promptwars-2026/blob/main/PROMPTWARS_EVENT_MODE.md) - public URL and submission checklist.
-- [OfferTrust problem scope](https://github.com/amartyasinghnamra/promptwars-2026/blob/main/docs/01-PROBLEM-SCOPE.md) - public URL requirement.
-- [Official tracked problem statement PDF](https://github.com/amartyasinghnamra/promptwars-2026/blob/main/docs/PromptWars_2026_Problem_Statement_OfferTrust.pdf) - offered as the official brief.
-- [Hack2Skill PromptWars page](https://www.hack2skill.com/hackathons/promptwars) - submission portal to verify form fields when authenticated.
+Official Vercel evidence:
+- https://vercel.com/docs/frameworks/backend/fastapi
+- https://vercel.com/docs/functions/runtimes/python
+- https://vercel.com/docs/project-configuration
 
-Cloud Run is therefore **not confirmed as mandatory** by the repository evidence. The official PDF and tracked event instructions require a public URL, not specifically Cloud Run. The submission form itself must be checked only after authentication because it may contain a Cloud Run-specific field that is not present in the tracked files.
+## Selected deployment model
 
-## Deployment decision
+Use one Vercel project with Vercel Services:
 
-Use two separate Google Cloud Run services:
+- Next.js frontend service rooted at `frontend/`.
+- FastAPI backend service rooted at `backend/` with `main:app`.
+- Shared public domain and `/api/*` rewrites.
+- Server-only environment variables.
+- Managed PostgreSQL outside Vercel.
+- Vercel Private Blob for documents.
 
-1. `offertrust-backend`: Python FastAPI container.
-2. `offertrust-frontend`: Next.js standalone container.
+This is preferred over a separate standalone backend deployment because the repository already has same-origin `/api/*` routing and Vercel Services bindings designed for a frontend/backend project.
 
-The frontend receives the backend Cloud Run URL in `BACKEND_URL` and proxies `/api/*` server-side. This preserves same-origin browser cookies and avoids browser CORS credentials.
+A single FastAPI-only Vercel function is not sufficient for the Next.js UI. A separate backend Vercel project is possible but is unnecessary if Vercel Services is available for the account/project. The current `vercel.json` uses Vercel Services and must be validated in an actual Vercel deployment.
 
-Do not deploy the frontend only. Do not use SQLite or memory Blob modes. Do not assume Vercel Blob credentials are available outside Vercel; live SDK credentials and private transfer behavior must be verified.
+## Existing routing
 
-## Cloud Run architecture
+- `vercel.json` defines frontend root `frontend/` and framework `nextjs`.
+- `vercel.json` defines backend root `backend/`, framework `fastapi`, and entrypoint `main:app`.
+- `/api` and `/api/(.*)` are routed to the backend service.
+- The remaining routes are routed to the frontend.
+- `frontend/next.config.ts` supports `BACKEND_URL` rewrites for local and separate-backend configurations.
+
+For Vercel Services, the frontend should receive `BACKEND_URL` from the service binding rather than a manually copied public URL. Cookies remain same-origin to the shared Vercel domain if the rewrite/service binding is successful.
+
+## Backend deployment readiness
+
+The FastAPI entrypoint exists at `backend/main.py` and defines `app`.
+
+Required runtime behavior:
+- `ensure_schema()` initializes/updates the schema at startup.
+- The production database must be PostgreSQL.
+- SQLite test mode is rejected when `ENVIRONMENT=production` or `VERCEL=1`.
+- Memory Blob test mode is rejected in production.
+- `DEMO_MODE=true` is rejected in production.
+- `APP_SIGNING_SECRET` must be at least 32 characters and not use a development default.
+- `BLOB_READ_WRITE_TOKEN` is required for private document storage in production.
+
+Potential serverless issue:
+- Direct FastAPI upload is capped at 4 MB by application validation.
+- Vercel function payload and execution limits remain account/runtime dependent.
+- Long request or provider calls may require a `functions` entry in `vercel.json` to set `maxDuration`.
+
+## PostgreSQL readiness
+
+Production requires `DATABASE_URL` beginning with `postgres://` or `postgresql://`.
+
+Recommended provider:
+- Neon free tier is the least complex current project decision.
+
+Required validation:
+- SSL-compatible connection string.
+- Connection retry/cold-start behavior.
+- Migration of existing `users` columns.
+- PostgreSQL-only constraints and indexes.
+- Transaction and concurrent audit-log testing against a real database.
+
+Neon/Supabase free-tier availability and quotas can change. Any upgraded paid tier is optional and requires owner approval.
+
+## Private document storage readiness
+
+Vercel Private Blob requires:
+- A private Blob store enabled in the Vercel project.
+- `BLOB_READ_WRITE_TOKEN` in server environment variables.
+- Private `access="private"` upload and retrieval operations.
+- Server-authorized document download only.
+
+The implementation currently has a private test backend and the Vercel SDK adapter. Live SDK credentials and private transfer operations are not verified. Missing credentials fail closed in application configuration and Blob calls.
+
+No public Blob URL should be returned by API responses.
+
+## Gemini and PII readiness
+
+Gemini is optional.
+- Default state: unavailable.
+- `GEMINI_API_KEY` and `AI_EXTERNAL_ANALYSIS=true` are required for external analysis.
+- Raw document text is not currently transmitted.
+- AI output remains advisory and cannot decide fraud or blacklist status.
+
+No Gemini key is required to deploy the public MVP. Missing-key behavior should remain enabled by default.
+
+## Environment variables
+
+Set server-side variables only:
 
 ```text
-Public browser
-  -> offertrust-frontend.run.app
-       -> server-side /api/* rewrite
-       -> offertrust-backend.run.app
-  -> Neon/Supabase PostgreSQL
-  -> Vercel Private Blob or approved private Blob provider
+ENVIRONMENT=production
+VERCEL=1
+DATABASE_URL=postgresql://...sslmode=require
+APP_SIGNING_SECRET=<random 32+ character secret>
+BLOB_READ_WRITE_TOKEN=<Vercel Private Blob token>
+TRUSTED_ORIGINS=https://<deployed-vercel-domain>
+DEMO_MODE=false
+ALLOW_SQLITE_TEST=0
+ALLOW_MEMORY_BLOB_TEST=0
+AI_EXTERNAL_ANALYSIS=false
+AI_MODEL=gemini-2.5-flash
+GEMINI_API_KEY=<optional approved key>
 ```
 
-Cloud Run container requirements:
+Do not use `NEXT_PUBLIC_*` for private values.
 
-- Frontend port: `8080`.
-- Backend port: `${PORT:-8080}`.
-- Backend health route: `/api/health`.
-- Public access: `--allow-unauthenticated` on both services.
-- Cookies: `HttpOnly`, `SameSite=Lax`, `Secure` in production, explicit path `/`.
-- Private documents: server-authorized read/download only.
-- AI: external Gemini disabled unless explicitly enabled and privacy-approved.
+For Vercel Services, also use the generated `BACKEND_URL` binding if the deployment model exposes it. It may be unnecessary for same-project rewrites, but the Next configuration supports it.
 
-## Container files
+## Deployment commands
 
-- `backend/Dockerfile`: Python FastAPI image.
-- `frontend/Dockerfile`: Next.js standalone image.
-- `.dockerignore`: excludes secrets, environments, dependencies, build output, databases and private data.
-
-## Required Google Cloud setup
-
-Account action required:
-
-- Google Cloud account sign-in.
-- Billing account association if Cloud Run or Artifact Registry is billed for usage. Cloud Run free-tier/service limits may apply, but actual quota and billing must be confirmed in the Google Cloud project.
-- Project selection and region selection.
-- Permission to enable APIs and deploy Cloud Run services.
-
-Required APIs:
-
-- Cloud Run Admin API.
-- Artifact Registry API or Cloud Build API.
-- Secret Manager API if secrets are stored in Secret Manager.
-
-IAM roles for the deployer:
-
-- Cloud Run Developer.
-- Service Account User.
-- Artifact Registry Writer/Reader where container build or pull is used.
-- Secret Manager Secret Accessor for deployed secrets where Secret Manager is used.
-
-Official source:
-
-- [Cloud Run deployment guide](https://docs.cloud.google.com/run/docs/deploying)
-- [Cloud Run public access](https://docs.cloud.google.com/run/docs/securing/authenticating#service-to-service)
-- [Cloud Run pricing/free tier](https://cloud.google.com/run/pricing)
-- [Google Cloud free trial and free program](https://cloud.google.com/free)
-
-## Required environment variables
-
-Backend:
-
-- `ENVIRONMENT=production`
-- `DATABASE_URL=postgresql://...?...sslmode=require`
-- `APP_SIGNING_SECRET=<secret, 32+ characters>`
-- `BLOB_READ_WRITE_TOKEN=<private Blob credential>`
-- `TRUSTED_ORIGINS=https://offertrust-frontend-...run.app`
-- `GEMINI_API_KEY=<only if external AI is separately approved>`
-- `AI_EXTERNAL_ANALYSIS=false` by default
-- `AI_MODEL=gemini-2.5-flash`
-- `DEMO_MODE=false`
-- `ALLOW_SQLITE_TEST=0`
-- `ALLOW_MEMORY_BLOB_TEST=0`
-
-Frontend:
-
-- `BACKEND_URL=https://offertrust-backend-...run.app`
-- `NODE_ENV=production`
-
-No `NEXT_PUBLIC_*` private secret is permitted.
-
-## Pre-deployment commands
+Account authentication and project linking require user action:
 
 ```bash
-cd /home/amartya/promptwars-engineering-kit
-
-gcloud auth login
-gcloud config set project PROJECT_ID
-
-gcloud services enable run.googleapis.com artifactregistry.googleapis.com secretmanager.googleapis.com
-
-# One-time repository setup, if not already provisioned
-gcloud artifacts repositories create offertrust \
-  --repository-format=docker \
-  --location=REGION
-
-# Build and push backend
-gcloud builds submit backend --tag REGION-docker.pkg.dev/PROJECT_ID/offertrust/backend:latest
-
-gcloud run deploy offertrust-backend \
-  --image REGION-docker.pkg.dev/PROJECT_ID/offertrust/backend:latest \
-  --region REGION \
-  --allow-unauthenticated \
-  --port 8080 \
-  --set-env-vars "ENVIRONMENT=production,DEMO_MODE=false,AI_EXTERNAL_ANALYSIS=false,ALLOW_SQLITE_TEST=0,ALLOW_MEMORY_BLOB_TEST=0" \
-  --set-secrets "DATABASE_URL=DATABASE_URL:latest,APP_SIGNING_SECRET=APP_SIGNING_SECRET:latest,BLOB_READ_WRITE_TOKEN=BLOB_READ_WRITE_TOKEN:latest"
-
-# Record the backend URL
-BACKEND_URL=$(gcloud run services describe offertrust-backend --region REGION --format='value(status.url)')
-
-# Build and push frontend
-gcloud builds submit frontend --tag REGION-docker.pkg.dev/PROJECT_ID/offertrust/frontend:latest
-
-gcloud run deploy offertrust-frontend \
-  --image REGION-docker.pkg.dev/PROJECT_ID/offertrust/frontend:latest \
-  --region REGION \
-  --allow-unauthenticated \
-  --port 8080 \
-  --set-env-vars "BACKEND_URL=$BACKEND_URL,NODE_ENV=production"
-
-FRONTEND_URL=$(gcloud run services describe offertrust-frontend --region REGION --format='value(status.url)')
-
-gcloud run services update offertrust-backend \
-  --region REGION \
-  --set-env-vars "ENVIRONMENT=production,TRUSTED_ORIGINS=$FRONTEND_URL,DEMO_MODE=false,AI_EXTERNAL_ANALYSIS=false,ALLOW_SQLITE_TEST=0,ALLOW_MEMORY_BLOB_TEST=0"
+vercel login
+vercel link
+vercel env add DATABASE_URL production
+vercel env add APP_SIGNING_SECRET production
+vercel env add BLOB_READ_WRITE_TOKEN production
+vercel env add TRUSTED_ORIGINS production
+vercel env add ENVIRONMENT production
+vercel env add DEMO_MODE production
+vercel env add ALLOW_SQLITE_TEST production
+vercel env add ALLOW_MEMORY_BLOB_TEST production
+vercel env add AI_EXTERNAL_ANALYSIS production
 ```
 
-These commands require explicit account authentication and do not run without credentials. They may incur Cloud Run, Artifact Registry, Secret Manager, database or Blob charges. No such resources are created by this repository preparation.
+Preview build:
 
-## Free-tier and billable risks
+```bash
+vercel build
+vercel dev
+```
 
-Free or low-cost possibilities:
+Deployment is prohibited until the user explicitly approves it:
 
-- Cloud Run may have usage allowances, but quota, region and billing status must be confirmed in the user's account.
-- Artifact Registry storage and operations may be billed after allowances.
-- Secret Manager has usage limits and may be billed.
-- Managed PostgreSQL must be provisioned outside this repository; Neon/Supabase free tiers can change and may require account approval.
-- Vercel Blob private storage may require an external Vercel account or may not be a suitable Cloud Run storage dependency; use only after live SDK verification.
-- Gemini free-tier analysis is disabled by default and must not receive real PII.
-
-Potentially billable:
-
-- Cloud Run compute beyond free allowance.
-- Artifact Registry storage.
-- Cloud Build/container build resources.
-- Managed database compute/storage/egress.
-- Private Blob storage/egress.
-- External Gemini usage.
+```bash
+vercel --prod
+```
 
 ## Deployment blockers
 
-1. No Google Cloud project or billing account is verified in this workspace.
-2. No live PostgreSQL URL is available.
-3. No live private Blob credential is verified for Cloud Run.
-4. No Cloud Run URLs exist.
-5. No LinkedIn post URL exists.
-6. Exact submission-form Cloud Run field requirement remains unconfirmed until the authenticated Hack2Skill form is inspected.
-7. Cloud Run deployment requires explicit user approval and account login.
+- `vercel build --yes` stopped because the local Vercel token is invalid.
+- No Vercel account login or project link is available in this workspace.
+- Docker and Google Cloud tooling are irrelevant to the Vercel target and are not required.
+- No live managed PostgreSQL URL exists.
+- No live Vercel Private Blob store/token exists.
+- No Vercel account/project link is confirmed in this session.
+- `TRUSTED_ORIGINS` requires the final public Vercel domain.
+- Live Vercel Services routing, Python runtime packaging, cold-start startup, Blob SDK transfer, and paid/usage limits are unverified.
+- The public URL and LinkedIn post URL do not exist.
+
+## Production build findings
+
+Frontend lint, typecheck, and production build pass in the current workspace.
+
+Backend tests pass in synthetic SQLite/memory-Blob mode.
+
+The production build does not prove:
+- Vercel routing.
+- FastAPI runtime packaging.
+- PostgreSQL connectivity.
+- Blob credentials.
+- Public cookies or CORS behavior.
+- Live private document transfer.
+
+## Not deployed
+
+No Vercel project, Neon database, Blob store, domain, secret, paid resource, public URL, or cloud credential was created or changed by this preflight.

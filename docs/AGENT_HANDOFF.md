@@ -9,23 +9,9 @@
 - Review branch: `development`
 - Commits and pushes are authorized on `development` only.
 - No commit, push, or deployment was performed without explicit milestone authorization.
-- Submission status: repository public-visibility is unchanged; deployed URL and LinkedIn post URL are not available; no Cloud Run or Vercel deployment was performed.
+- Submission status: repository public-visibility is unchanged; deployed URL and LinkedIn post URL are not available; no Vercel deployment was performed.
 
 ## Development checkpoints
-
-### 99d0e1c
-
-- Commit: `99d0e1c` (`docs: record Cloud Run readiness checkpoint`)
-- Branch: `development`
-- Push: SUCCEEDED; remote tip verified.
-
-### d47d39e
-
-- Commit: `d47d39e` (`docs: add Cloud Run deployment preflight`)
-- Branch: `development`
-- Push: SUCCEEDED.
-- Tests before checkpoint: backend 22 passed; frontend lint/typecheck/build passed.
-- Added: backend/frontend Dockerfiles, `.dockerignore`, standalone Next output, Cloud Run decision document.
 
 ### 7d012f7
 
@@ -71,7 +57,7 @@
 ## Current project state
 
 - Active branch: `development`, tracking `origin/development`.
-- Latest commit: `99d0e1c`; latest implementation commit: `d47d39e`; functional implementation also includes `f6be1d1` and `7d012f7`.
+- Latest known remote commit before this preflight: `8a0c111`; current Vercel preflight changes are not yet committed.
 - Stable branch: `main` remains on `80f13a5` and is unchanged by development pushes.
 - Project: OfferTrust Next.js/FastAPI recruitment offer portal.
 - Architecture: Next.js 15 frontend, stateless FastAPI backend, PostgreSQL production target, Vercel Private Blob target, server-side Gemini adapter.
@@ -109,13 +95,12 @@
 - External employer identity verification.
 - Full moderation and appeal operational UI.
 - Live concurrent PostgreSQL tests and production CORS/CSP browser verification.
-- Vercel or Cloud Run deployment and public smoke testing; a Vercel URL would not establish a Cloud Run URL.
+- Vercel deployment and public smoke testing; no Cloud Run deployment is planned.
 
 ## Tests executed
 
 - Backend compile: passed.
-- `pytest -q backend/tests/test_security.py`: 22 passed, 2 FastAPI lifecycle deprecation warnings.
-- Frontend lint/typecheck/build: passed after standalone and Docker preflight changes.
+- `pytest -q backend/tests/test_security.py`: 23 passed, 2 FastAPI lifecycle deprecation warnings.
 - Frontend lint: passed (`tsc --noEmit`).
 - Frontend typecheck: passed (`tsc --noEmit`).
 - Frontend production build: passed; static `/` route generated.
@@ -157,6 +142,16 @@
 - Admin authentication: PARTIAL: login UI/API works for provisioned accounts; public admin creation is correctly denied.
 - Fraud/appeal: PARTIAL: API routes exist; UI workflows are incomplete and not browser-smoked.
 - Private document access: PARTIAL: authorization and memory Blob tests exist; live SDK/credential transfer unverified.
+
+## Vercel preflight blockers
+
+- `vercel build --yes` failed because the local Vercel token is invalid.
+- No Vercel project is linked or authenticated in this workspace.
+- Live Neon/PostgreSQL URL and SSL configuration are absent.
+- Vercel Private Blob store and `BLOB_READ_WRITE_TOKEN` are absent.
+- Final `TRUSTED_ORIGINS` domain is unknown until deployment.
+- No live Vercel Services routing or private-Blob transfer evidence exists.
+- No deployment was performed or resource created.
 
 ## Known unresolved decisions
 

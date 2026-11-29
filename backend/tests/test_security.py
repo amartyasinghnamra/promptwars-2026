@@ -391,6 +391,19 @@ def test_public_aggregation_with_synthetic_cohort():
     assert "blob" not in str(items[0]).lower()
 
 
+def test_cloud_run_production_rejects_test_modes_and_missing_blob(monkeypatch):
+    from app.config import get_settings
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("DATABASE_URL", "postgresql://synthetic.example.test/db")
+    monkeypatch.setenv("APP_SIGNING_SECRET", "x" * 32)
+    monkeypatch.setenv("ALLOW_SQLITE_TEST", "1")
+    monkeypatch.setenv("ALLOW_MEMORY_BLOB_TEST", "1")
+    monkeypatch.delenv("BLOB_READ_WRITE_TOKEN", raising=False)
+    import pytest
+    with pytest.raises(RuntimeError):
+        get_settings()
+
+
 def test_private_blob_missing_credentials_fails_closed(monkeypatch):
     from app.blob_store import put_private_document
     monkeypatch.setenv("ENVIRONMENT","production")

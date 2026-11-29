@@ -20,6 +20,12 @@ Do **not** introduce paid services without explicit owner approval.
 - **CI (`.github/workflows/ci.yml`):** Least-privilege (`contents: read`) workflow running Python `pytest` + Next.js `tsc --noEmit` & `npm run build` on push/PR.
 - **Vercel deploy:** Auto-deploy from `main` (or `vercel deploy --prod` after verification).
 
+## Vercel preflight result
+
+- `vercel build --yes` was attempted and stopped because the local token is invalid.
+- Frontend lint/typecheck/production build passed independently.
+- No Vercel project link, environment variables, database, Blob store, public URL or deployment was created.
+
 ## Public verification (populate on Milestone M4)
 - URL: TBD
 - Vercel deployment ID: TBD
@@ -32,15 +38,11 @@ Do **not** introduce paid services without explicit owner approval.
 - Tag `v0.1-working-demo` at Milestone `M1` and preserve known-good tags before major changes.
 - Roll back via `git revert <commit>` and/or promoting the previous known-good deployment in Vercel.
 
-## Cloud Run readiness decision
+## Vercel readiness decision
 
-The repository is prepared for two separate Cloud Run containers: `offertrust-backend` and `offertrust-frontend`. Backend Docker/port/startup configuration is in `backend/Dockerfile`; frontend standalone/Docker configuration is in `frontend/Dockerfile` and `frontend/next.config.ts`.
+The target is a single Vercel project using Vercel Services for the Next.js frontend and FastAPI backend. The exact official PromptWars × Codex Monarch page requires a public GitHub repository and a working project link that opens without login. It does not mandate Cloud Run or another provider.
 
-Cloud Run is not confirmed mandatory by tracked repository evidence. The official event checklist requires a public URL; Vercel and Cloud Run are both deployment options unless the authenticated Hack2Skill form requires a specific URL field.
-
-No Cloud Run URL exists, no live database exists, no private Blob credential exists, and no deployment has been performed.
-
-See `docs/DEPLOYMENT_DECISION.md` for exact evidence sources, required services, IAM roles, environment variables and commands.
+The repository routes `/api/*` to the FastAPI service and remaining routes to Next.js. Live Vercel Services routing, Neon PostgreSQL, and Vercel Private Blob credentials remain unverified.
 
 ## Current deployment status
 
