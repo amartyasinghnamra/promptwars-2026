@@ -13,6 +13,14 @@
 
 ## Development checkpoints
 
+### d47d39e
+
+- Commit: `d47d39e` (`docs: add Cloud Run deployment preflight`)
+- Branch: `development`
+- Push: SUCCEEDED.
+- Tests before checkpoint: backend 22 passed; frontend lint/typecheck/build passed.
+- Added: backend/frontend Dockerfiles, `.dockerignore`, standalone Next output, Cloud Run decision document.
+
 ### 7d012f7
 
 - Commit: `7d012f7` (`fix: proxy API in production frontend builds`)
@@ -57,7 +65,7 @@
 ## Current project state
 
 - Active branch: `development`, tracking `origin/development`.
-- Latest implementation commit: `7d012f7`; prior readiness docs checkpoint: `37d52f3`.
+- Latest implementation commit: `d47d39e` (Cloud Run preflight); current functional implementation remains based on `f6be1d1` and `7d012f7`.
 - Stable branch: `main` remains on `80f13a5` and is unchanged by development pushes.
 - Project: OfferTrust Next.js/FastAPI recruitment offer portal.
 - Architecture: Next.js 15 frontend, stateless FastAPI backend, PostgreSQL production target, Vercel Private Blob target, server-side Gemini adapter.
@@ -101,6 +109,7 @@
 
 - Backend compile: passed.
 - `pytest -q backend/tests/test_security.py`: 22 passed, 2 FastAPI lifecycle deprecation warnings.
+- Frontend lint/typecheck/build: passed after standalone and Docker preflight changes.
 - Frontend lint: passed (`tsc --noEmit`).
 - Frontend typecheck: passed (`tsc --noEmit`).
 - Frontend production build: passed; static `/` route generated.
