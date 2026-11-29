@@ -13,6 +13,12 @@
 
 ## Development checkpoints
 
+### 99d0e1c
+
+- Commit: `99d0e1c` (`docs: record Cloud Run readiness checkpoint`)
+- Branch: `development`
+- Push: SUCCEEDED; remote tip verified.
+
 ### d47d39e
 
 - Commit: `d47d39e` (`docs: add Cloud Run deployment preflight`)
@@ -65,7 +71,7 @@
 ## Current project state
 
 - Active branch: `development`, tracking `origin/development`.
-- Latest implementation commit: `d47d39e` (Cloud Run preflight); current functional implementation remains based on `f6be1d1` and `7d012f7`.
+- Latest commit: `99d0e1c`; latest implementation commit: `d47d39e`; functional implementation also includes `f6be1d1` and `7d012f7`.
 - Stable branch: `main` remains on `80f13a5` and is unchanged by development pushes.
 - Project: OfferTrust Next.js/FastAPI recruitment offer portal.
 - Architecture: Next.js 15 frontend, stateless FastAPI backend, PostgreSQL production target, Vercel Private Blob target, server-side Gemini adapter.

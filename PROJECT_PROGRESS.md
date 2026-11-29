@@ -17,8 +17,9 @@ Update this file at session start when stale, after task transitions, test runs,
 - Milestone: M1 — Foundation & core auth/offers
 - Branch: development (tracking `origin/development`)
 - Working tree: Security remediation implementation in progress; existing planning and source work preserved; root PDF preserved locally
+- Latest commit: `99d0e1c` (`docs: record Cloud Run readiness checkpoint`)
 - Latest implementation/deployment preflight commit: `d47d39e` (`docs: add Cloud Run deployment preflight`)
-- Development remote sync: UP TO DATE at `d47d39e`
+- Development remote sync: UP TO DATE at `99d0e1c`
 - Deployment: NOT CONFIGURED; local backend/frontend smoke servers observed; no Cloud Run or Vercel public URL
 - Last updated: 2026-11-29 12:15 IST
 
@@ -99,7 +100,7 @@ Allowed statuses: BACKLOG, READY, IN_PROGRESS, BLOCKED, IN_REVIEW, DONE, DEFERRE
 | 2026-11-29 | `development` | `f6be1d1` | `fix: tighten MVP authorization and duplicate enforcement` | 22 backend tests; frontend build | Yes | — |
 | 2026-11-29 | `development` | `7d012f7` | `fix: proxy API in production frontend builds` | Frontend lint/type/build; production smoke | Yes | — |
 | 2026-11-29 | `development` | `d47d39e` | `docs: add Cloud Run deployment preflight` | 22 backend tests; frontend build | Yes | — |
-| 2026-11-29 | `development` | `d47d39e` | `docs: add Cloud Run deployment preflight` | 22 backend tests; frontend build | Yes | — |
+| 2026-11-29 | `development` | `99d0e1c` | `docs: record Cloud Run readiness checkpoint` | Readiness tracker update | Yes | — |
 | 2026-11-29 | `development` | `7fa680c` | `docs: align final hackathon readiness status` | Readiness documentation | Yes | — |
 
 - Known-good commit: `fe0f037`
