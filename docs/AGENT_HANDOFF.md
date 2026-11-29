@@ -10,9 +10,18 @@
 - Commits and pushes are authorized on `development` only.
 - No commit, push, or deployment was performed without explicit milestone authorization.
 
+## Development checkpoint — 8997aa2
+
+- Commit: `8997aa2` (`docs: add security review and development handoff`)
+- Branch: `development`
+- Push: SUCCEEDED; remote `origin/development` points to `8997aa2` (verified by `git ls-remote`).
+- Git emitted credential-helper path warnings during the operation, but the remote branch update and `Everything up-to-date` result confirmed the push.
+- No `main` push, no force-push, no deployment, and no repository visibility change occurred.
+
 ## Current project state
 
-- Branch: `main`, tracking `origin/main`, ahead by 1 existing local commit.
+- Active branch: `development`, tracking `origin/development`.
+- Stable branch: `main` remains on `80f13a5` and is unchanged by development pushes.
 - Project: OfferTrust Next.js/FastAPI recruitment offer portal.
 - Architecture: Next.js 15 frontend, stateless FastAPI backend, PostgreSQL production target, Vercel Private Blob target, server-side Gemini adapter.
 - The app is runnable locally with test-only SQLite and memory Blob state.
