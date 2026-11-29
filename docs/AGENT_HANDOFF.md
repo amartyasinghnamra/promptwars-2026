@@ -1,7 +1,7 @@
 # Agent Handoff — OfferTrust
 
 **Last updated:** 2026-11-29
-**Handoff scope:** Independent adversarial review completed; feature implementation paused; GitHub review workflow enabled
+**Handoff scope:** MVP functional completion in progress; independent adversarial review completed; GitHub review workflow enabled
 
 ## GitHub review workflow
 
@@ -24,6 +24,7 @@
 - Stable branch: `main` remains on `80f13a5` and is unchanged by development pushes.
 - Project: OfferTrust Next.js/FastAPI recruitment offer portal.
 - Architecture: Next.js 15 frontend, stateless FastAPI backend, PostgreSQL production target, Vercel Private Blob target, server-side Gemini adapter.
+- Functional audit: public dashboard and synthetic candidate/HR API journeys observed; fraud/appeal UI remains incomplete.
 - The app is runnable locally with test-only SQLite and memory Blob state.
 - No commit or deployment was created for current remediation/adversarial work.
 
@@ -62,11 +63,13 @@
 ## Tests executed
 
 - Backend compile: passed.
-- `pytest -q backend/tests/test_security.py`: 16 passed, 2 FastAPI lifecycle deprecation warnings.
+- `pytest -q backend/tests/test_security.py`: 18 passed, 2 FastAPI lifecycle deprecation warnings.
 - Frontend lint: passed (`tsc --noEmit`).
 - Frontend typecheck: passed (`tsc --noEmit`).
 - Frontend production build: passed; static `/` route generated.
 - Local backend health: HTTP 200; `db_ok=true`, `blob_configured=true`, `ai_status=unavailable`.
+- Local browser/public proxy: `/` and `/api/transparency` returned HTTP 200; browser public empty-state rendered correctly.
+- Synthetic API journey: candidate register/upload/consent 200; HR register/issue offer 200; public verification 200; public aggregate no rows below cohort threshold.
 - Local frontend: HTTP 200 and public transparency page rendered.
 - Independent negative tests: cross-candidate access, cross-organizational HR access, admin denial, missing/invalid documents, CSRF, Origin, and cookie flags observed.
 
@@ -88,6 +91,21 @@
 4. Admin provisioning workflow is incomplete.
 5. `TRUSTED_ORIGINS` currently defaults to localhost and must be explicitly set for deployed origins.
 
+## Functional audit status
+
+- Public transparency: WORKING in synthetic SQLite when no cohort is available; API and browser route return 200.
+- Candidate registration/login: WORKING in tests and browser API flow.
+- Candidate profile/session: PARTIAL: `/auth/me`, logout and role session exist; dedicated profile UI is incomplete.
+- Candidate upload: WORKING for synthetic `.txt` and basic validation.
+- Candidate verification status: WORKING through upload response and candidate offer list in UI/API.
+- HR registration/login: WORKING.
+- HR/company verification: PARTIAL: Admin organization list/review API and UI exist; admin bootstrap workflow is absent.
+- HR official offer issuance: WORKING after verified organization status.
+- Candidate consent controls: WORKING API/UI and HR denial tested.
+- Admin authentication: PARTIAL: login UI/API works for provisioned accounts; public admin creation is correctly denied.
+- Fraud/appeal: PARTIAL: API routes exist; UI workflows are incomplete and not browser-smoked.
+- Private document access: PARTIAL: authorization and memory Blob tests exist; live SDK/credential transfer unverified.
+
 ## Known unresolved decisions
 
 - Neon versus an alternate PostgreSQL provider for live deployment.
@@ -105,12 +123,12 @@
 
 ## Exact next steps in priority order
 
-1. Add general production-environment guards rejecting SQLite, memory Blob, demo mode, weak signing secrets, and test-only variables.
-2. Implement PostgreSQL migrations and unique constraints/indexes for existing/new deployments.
-3. Make public aggregation intersection-resistant with fixed dimensions and stronger group-threshold rules.
-4. Fail closed for missing Blob credentials and verify the installed Vercel SDK on live credentials.
-5. Correct logout cookie attributes and candidate-document match semantics.
-6. Add migrations/startup configuration tests and live PostgreSQL/Blob integration tests.
+1. Complete live admin provisioning and organization verification journey.
+2. Implement live PostgreSQL migrations and Neon integration tests.
+3. Complete public aggregation browser data with synthetic cohorts and live privacy review.
+4. Verify live Blob SDK credentials and private transfer behavior.
+5. Complete fraud-reporting and appeal UI and end-to-end admin review tests.
+6. Add production startup and live PostgreSQL/Blob integration tests.
 7. Complete upload parsing and malware-scanning limitation handling.
 8. Complete admin provisioning and moderation UI after core security fixes.
 9. Re-run backend/frontend/security suites and browser smoke tests.

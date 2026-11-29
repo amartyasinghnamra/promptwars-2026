@@ -15,13 +15,12 @@ Update this file at session start when stale, after task transitions, test runs,
 ## Current state
 - Phase: IMPLEMENTATION (M1 starting; M0 planning approved)
 - Milestone: M1 — Foundation & core auth/offers
-- Branch: main (tracking `origin/main`)
+- Branch: development (tracking `origin/development`)
 - Working tree: Security remediation implementation in progress; existing planning and source work preserved; root PDF preserved locally
-- Latest local commit: `fe0f037` (`chore: initialize PromptWars engineering workspace`)
-- Latest pushed commit: `fe0f037`
-- Remote sync: UP TO DATE at `fe0f037` (M0 commit pending)
+- Latest local/pushed commit: `fb38161` (`docs: update development checkpoint handoff`)
+- Development remote sync: UP TO DATE at `fb38161`
 - Deployment: NOT CONFIGURED; local backend/frontend smoke servers observed
-- Last updated: 2026-11-29 05:45 IST
+- Last updated: 2026-11-29 06:20 IST
 
 ## Next actions
 1. [x] Human approved planning baseline, Neon PostgreSQL (free tier), local toolchain setup, and M1 start.
@@ -73,8 +72,8 @@ Allowed statuses: BACKLOG, READY, IN_PROGRESS, BLOCKED, IN_REVIEW, DONE, DEFERRE
 | Date/time | Commit | Command/check | Result | Evidence/notes |
 |---|---|---|---|---|
 | 2026-11-29 10:03 IST | `fe0f037` | Toolchain check (`node`, `npm`, `pip`, `uv`, `vercel`, `python3`, `git`) | OBSERVED | Initial handoff showed missing tools; later verification found Node `22.23.5`, npm `10.9.9`, Python `3.14.9`, uv `0.13.10`, and Vercel CLI `68.0.0` available. |
-| 2026-11-29 05:36 IST | working tree | `pytest -q backend/tests/test_security.py` | 9 passed, 2 warnings | Synthetic SQLite/memory-Blob security tests passed, including password, session, CSRF, RBAC, upload, audit, and rate-limit cases. |
-| 2026-11-29 05:38 IST | working tree | `npm run typecheck && npm run build` | passed | Next.js 15 frontend compiled and generated `/`. |
+| 2026-11-29 06:18 IST | working tree | `pytest -q backend/tests/test_security.py` | 18 passed, 2 warnings | Added duplicate upload, verified-HR issuance, consent denial, and public privacy tests. |
+| 2026-11-29 06:19 IST | development | `npm run lint && npm run typecheck && npm run build` | passed | Next.js 15 MVP UI compiled and generated `/`. |
 | 2026-11-29 05:32 IST | working tree | Local backend/frontend HTTP smoke | passed | Backend `/api/health` returned 200; frontend `/` returned 200. |
 
 ## Risks and blockers
